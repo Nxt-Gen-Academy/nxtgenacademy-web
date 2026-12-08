@@ -96,13 +96,13 @@ export default function AuthShowcase() {
           </div>
         </div>
 
-        {/* Bottom Floating CTA Card */}
-        <Card className="relative z-10 mt-8 rounded-2xl border-0 bg-card text-card-foreground shadow-lg py-0">
+        {/* Bottom Floating Glassmorphic CTA Card */}
+        <Card className="relative z-10 mt-8 rounded-2xl border border-white/20 ring-0 bg-white/10 backdrop-blur-xl text-white shadow-2xl py-0">
           <CardContent className="p-6">
-            <h3 className="font-heading text-lg font-medium text-foreground leading-snug">
+            <h3 className="font-heading text-lg font-medium text-white leading-snug">
               Launch your AI &amp; Data career with confidence
             </h3>
-            <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
+            <p className="mt-2 text-xs text-white/80 leading-relaxed">
               Join outcome-driven cohorts with real projects, 1:1 mentorship,
               and placement support.
             </p>
@@ -113,29 +113,29 @@ export default function AuthShowcase() {
                   alt="Learner"
                   width={28}
                   height={28}
-                  className="h-7 w-7 rounded-full object-cover ring-2 ring-card"
+                  className="h-7 w-7 rounded-full object-cover ring-2 ring-white/25"
                 />
                 <Image
                   src="/avatar_mike.png"
                   alt="Learner"
                   width={28}
                   height={28}
-                  className="h-7 w-7 rounded-full object-cover ring-2 ring-card"
+                  className="h-7 w-7 rounded-full object-cover ring-2 ring-white/25"
                 />
                 <Image
                   src="/avatar_sarah.png"
                   alt="Learner"
                   width={28}
                   height={28}
-                  className="h-7 w-7 rounded-full object-cover ring-2 ring-card"
+                  className="h-7 w-7 rounded-full object-cover ring-2 ring-white/25"
                 />
-                <span className="h-7 px-2 rounded-full bg-primary text-primary-foreground text-[10px] font-semibold flex items-center justify-center ring-2 ring-card">
+                <span className="h-7 px-2 rounded-full bg-primary text-primary-foreground text-[10px] font-semibold flex items-center justify-center ring-2 ring-white/25">
                   1.2k+
                 </span>
               </div>
               <Link
                 href="/#programs"
-                className="text-xs font-semibold text-primary hover:underline"
+                className="text-xs font-semibold text-[#38bdf8] hover:text-[#7dd3fc] hover:underline transition-colors"
               >
                 Explore Programs →
               </Link>
