@@ -19,9 +19,18 @@ function createPrisma() {
       connectionString,
       ssl: { rejectUnauthorized: false },
       max: 5,
-      connectionTimeoutMillis: 10_000,
-      idleTimeoutMillis: 30_000,
+      connectionTimeoutMillis: 25_000,
+      idleTimeoutMillis: 15_000,
+      keepAlive: true,
+      keepAliveInitialDelayMillis: 10_000,
+      allowExitOnIdle: false,
     });
+
+  if (!globalForPrisma.pgPool) {
+    pool.on("error", (err) => {
+      console.error("[pg.Pool] Unexpected idle client error:", err.message);
+    });
+  }
 
   if (process.env.NODE_ENV !== "production") {
     globalForPrisma.pgPool = pool;

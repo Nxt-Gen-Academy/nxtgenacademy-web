@@ -15,7 +15,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { authClient } from "@/lib/auth-client";
+import { useAuthSession } from "@/lib/use-auth-session";
+import GoogleLoginButton from "./GoogleLoginButton";
 import { CheckCircle, User } from "lucide-react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -37,8 +38,7 @@ type FormValues = z.infer<typeof formSchema>;
 
 export default function SignUpForm({ idPrefix = "" }: { idPrefix?: string }) {
   const router = useRouter();
-  const { data: session } = authClient.useSession();
-  const [isLoading, setIsLoading] = useState(false);
+  const { data: session } = useAuthSession();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
@@ -100,39 +100,6 @@ export default function SignUpForm({ idPrefix = "" }: { idPrefix?: string }) {
       }
     }
   }, [session, setValue]);
-
-  const handleGoogleSignIn = async () => {
-    setIsLoading(true);
-    setError("");
-
-    // Cache current form choices so they persist across the redirect
-    if (typeof window !== "undefined") {
-      try {
-        localStorage.setItem("pending_enquiry_phone", currentPhone || "");
-        localStorage.setItem("pending_enquiry_course", currentCourse || "");
-        localStorage.setItem("pending_enquiry_whatsapp", String(currentWhatsApp));
-        localStorage.setItem("pending_enquiry_flag", "true");
-      } catch {}
-    }
-
-    try {
-      await authClient.signIn.social({
-        provider: "google",
-        callbackURL: "/dashboard", // Redirect back to dashboard on success
-      });
-    } catch (err) {
-      console.error("Google Sign-In Error:", err);
-      setError("Authentication failed. Please try again.");
-      // Clear storage on failure
-      if (typeof window !== "undefined") {
-        try {
-          localStorage.removeItem("pending_enquiry_flag");
-        } catch {}
-      }
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   const onSubmit = async (data: FormValues) => {
     setIsSubmitting(true);
@@ -246,23 +213,30 @@ export default function SignUpForm({ idPrefix = "" }: { idPrefix?: string }) {
           </div>
         ) : (
           <>
-            <Button
-              type="button"
-              onClick={handleGoogleSignIn}
-              disabled={isLoading || isSubmitting}
-              variant="outline"
-              className="w-full rounded-xl bg-card/60 hover:bg-card h-auto py-3 font-medium transition text-foreground flex items-center justify-center gap-2.5 border-border/80"
-            >
-              <span className="grid h-5 w-5 place-items-center rounded-full bg-white shrink-0 shadow-sm">
-                <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" aria-hidden="true">
-                  <path d="M23.49 12.27c0-.86-.07-1.49-.22-2.14H12v4.03h6.81c-.14 1-.9 2.51-2.58 3.52l-.02.14 3.56 2.76.25.03c2.34-2.16 3.47-5.34 3.47-8.34z" fill="#4285F4" />
-                  <path d="M12 24c3.24 0 5.96-1.07 7.95-2.91l-3.79-2.94c-1.01.7-2.37 1.2-4.16 1.2-3.17 0-5.85-2.08-6.81-4.96l-.13.01-3.69 2.85-.04.12C3.3 21.16 7.38 24 12 24z" fill="#34A853" />
-                  <path d="M5.19 14.39a7.4 7.4 0 0 1-.38-2.39c0-.83.15-1.63.36-2.39l-.01-.16-3.74-2.9-.12.06A11.99 11.99 0 0 0 0 12c0 1.94.47 3.77 1.3 5.39l3.89-2.99z" fill="#FBBC05" />
-                  <path d="M12 4.75c2.33 0 3.9 1 4.8 1.84l3.51-3.42C17.95 1 15.24 0 12 0 7.38 0 3.3 2.83 1.3 6.61l3.86 2.99c.96-2.88 3.64-4.85 6.84-4.85z" fill="#EA4335" />
-                </svg>
-              </span>
-              {isLoading ? "Signing in..." : "Sign up with Google"}
-            </Button>
+            <GoogleLoginButton
+              callbackURL="/dashboard"
+              label="Sign up with Google"
+              disabled={isSubmitting}
+              onBeforeSignIn={() => {
+                if (typeof window !== "undefined") {
+                  try {
+                    localStorage.setItem("pending_enquiry_phone", currentPhone || "");
+                    localStorage.setItem("pending_enquiry_course", currentCourse || "");
+                    localStorage.setItem("pending_enquiry_whatsapp", String(currentWhatsApp));
+                    localStorage.setItem("pending_enquiry_flag", "true");
+                  } catch {}
+                }
+              }}
+              onError={(msg) => {
+                setError(msg);
+                if (typeof window !== "undefined") {
+                  try {
+                    localStorage.removeItem("pending_enquiry_flag");
+                  } catch {}
+                }
+              }}
+              className="rounded-xl bg-card/60 hover:bg-card h-auto py-3 border-border/80"
+            />
 
             {/* Divider */}
             <div className="flex items-center gap-3 text-xs text-muted-foreground py-1">
@@ -441,7 +415,7 @@ export default function SignUpForm({ idPrefix = "" }: { idPrefix?: string }) {
           {/* Form Submit Button */}
           <Button
             type="submit"
-            disabled={isLoading || isSubmitting}
+            disabled={isSubmitting}
             size="lg"
             className="w-full rounded-xl h-auto py-3 text-sm font-medium transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_4px_12px_oklch(0.583_0.222_258.6/0.2)] mt-2"
           >
