@@ -5,10 +5,10 @@ import { ArrowUpRight, Menu, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
-import { authClient } from "@/lib/auth-client";
+import { useAuthSession } from "@/lib/use-auth-session";
 
 export default function Nav() {
-  const { data: session } = authClient.useSession();
+  const { data: session } = useAuthSession();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("");
@@ -99,12 +99,23 @@ export default function Nav() {
                 >
                   Apply as Mentor
                 </Link>
-                {session?.user && (
+                {session?.user ? (
                   <Link
                     href="/dashboard"
                     className={`${buttonVariants({ variant: "outline" })} rounded-xl px-4 py-2 h-auto text-sm font-medium hover:bg-primary hover:text-primary-foreground border-border/80 transition-all`}
                   >
                     Go to Dashboard
+                  </Link>
+                ) : (
+                  <Link
+                    href="/login"
+                    className={`${buttonVariants({ variant: "ghost" })} rounded-xl px-4 py-2 h-auto text-sm font-medium transition-all ${
+                      isScrolled
+                        ? "text-foreground hover:bg-muted"
+                        : "text-white hover:bg-white/10"
+                    }`}
+                  >
+                    Login
                   </Link>
                 )}
                 <button
@@ -158,6 +169,15 @@ export default function Nav() {
             >
               Apply as Mentor
             </Link>
+            {!session?.user && (
+              <Link
+                href="/login"
+                className="border-b border-border/50 pb-4 text-foreground/80 hover:text-primary transition-colors"
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
+                Login
+              </Link>
+            )}
             <button
               className={`${buttonVariants({ size: "lg" })} mt-4 w-full rounded-xl cursor-pointer`}
               onClick={() => {

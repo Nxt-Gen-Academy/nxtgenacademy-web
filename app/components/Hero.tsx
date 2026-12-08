@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import SignUpForm from "./SignUpForm";
-import { authClient } from "@/lib/auth-client";
+import { useAuthSession } from "@/lib/use-auth-session";
 import HeroLaptopPreview from "./HeroLaptopPreview";
 import { ShaderAnimation } from "@/components/ui/shader-animation";
 import ScrollReveal from "./ScrollReveal";
@@ -24,7 +24,7 @@ const pillars = [
 ];
 
 export default function Hero() {
-  const { data: session } = authClient.useSession();
+  const { data: session } = useAuthSession();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   useEffect(() => {
