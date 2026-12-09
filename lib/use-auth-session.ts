@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import type { User as SupabaseUser } from "@supabase/supabase-js";
-import { authClient } from "@/lib/auth-client";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export interface AuthUser {
@@ -15,7 +14,7 @@ export interface AuthUser {
 export interface AuthSessionState {
   data: { user: AuthUser } | null;
   isPending: boolean;
-  provider: "supabase" | "better-auth" | null;
+  provider: "supabase" | null;
 }
 
 function mapSupabaseUser(user: SupabaseUser): AuthUser {
@@ -36,8 +35,6 @@ function mapSupabaseUser(user: SupabaseUser): AuthUser {
 }
 
 export function useAuthSession(): AuthSessionState {
-  const { data: betterSession, isPending: betterPending } =
-    authClient.useSession();
   const [supabaseUser, setSupabaseUser] = useState<AuthUser | null>(null);
   const [supabasePending, setSupabasePending] = useState(true);
 
@@ -85,32 +82,16 @@ export function useAuthSession(): AuthSessionState {
     };
   }
 
-  if (betterSession?.user) {
-    return {
-      data: {
-        user: {
-          id: betterSession.user.id,
-          name: betterSession.user.name,
-          email: betterSession.user.email,
-          image: betterSession.user.image,
-        },
-      },
-      isPending: false,
-      provider: "better-auth",
-    };
-  }
-
   return {
     data: null,
-    isPending: betterPending || supabasePending,
+    isPending: supabasePending,
     provider: null,
   };
 }
 
 export async function signOutAll() {
   const supabase = getSupabaseBrowserClient();
-  await Promise.allSettled([
-    supabase ? supabase.auth.signOut() : Promise.resolve(),
-    authClient.signOut(),
-  ]);
+  if (supabase) {
+    await supabase.auth.signOut();
+  }
 }
