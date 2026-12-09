@@ -105,3 +105,42 @@ model MentorApplication {
   @@map("mentor_application")
 }
 
+model CareerAssessment {
+  id                            String         @id @default(uuid())
+  userId                        String
+  fullName                      String
+  education                     String
+  experienceYears               Int
+  currentRole                   String         @default("")
+  industry                      String
+  skills                        Json
+  interests                     Json
+  targetRole                    String
+  targetTimelineMonths          Int
+  preferredLearningHoursPerWeek Int
+  location                      String         @default("India")
+  learningStyle                 String?
+  careerGoalNote                String?
+  createdAt                     DateTime       @default(now())
+  reports                       CareerReport[]
+
+  @@index([userId])
+  @@map("career_assessment")
+}
+
+model CareerReport {
+  id             String           @id @default(uuid())
+  assessmentId   String
+  userId         String
+  readinessScore Int
+  summary        String
+  reportData     Json
+  createdAt      DateTime         @default(now())
+  assessment     CareerAssessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([assessmentId])
+  @@map("career_report")
+}
+
+
