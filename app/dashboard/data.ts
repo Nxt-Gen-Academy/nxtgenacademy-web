@@ -12,6 +12,7 @@ export interface AssessmentState {
   education: string;
   currentRole: string;
   industry: string;
+  customIndustry?: string;
   skills: string[];
   interests: string[];
   targetCareer: string;
@@ -25,6 +26,7 @@ export const DEFAULT_ASSESSMENT: AssessmentState = {
   education: "B.Tech / B.E.",
   currentRole: "Business Operations / Analyst",
   industry: "Technology / SaaS",
+  customIndustry: "",
   skills: ["SQL", "Excel / Spreadsheets", "Communication"],
   interests: ["AI Product Management", "Data & Insights", "Product Strategy"],
   targetCareer: "AI Product Manager",
@@ -125,7 +127,8 @@ export const INDUSTRY_OPTIONS = [
   "FinTech / Banking",
   "E-commerce / Retail",
   "Consulting / Services",
-  "Education / Other",
+  "Education",
+  "Others",
 ];
 
 export const SKILL_OPTIONS = [

@@ -21,6 +21,7 @@ import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import {
@@ -37,11 +38,9 @@ import {
   DEFAULT_ASSESSMENT,
   EDUCATION_OPTIONS,
   INDUSTRY_OPTIONS,
-  INTEREST_OPTIONS,
   LEARNING_HOURS_OPTIONS,
   LEARNING_STYLE_OPTIONS,
   ROLE_OPTIONS,
-  SKILL_OPTIONS,
   TARGET_CAREER_OPTIONS,
   TIMELINE_OPTIONS,
   type AssessmentState,
@@ -109,12 +108,11 @@ function IconSelectField({
   );
 }
 
-function ChipMultiSelect({
+function ChipTagInput({
   label,
   helperText,
   icon: Icon,
   items,
-  options,
   placeholder,
   onAdd,
   onRemove,
@@ -123,12 +121,26 @@ function ChipMultiSelect({
   helperText?: string;
   icon: typeof Layers;
   items: string[];
-  options: string[];
   placeholder: string;
   onAdd: (val: string) => void;
   onRemove: (val: string) => void;
 }) {
-  const available = options.filter((opt) => !items.includes(opt));
+  const [draft, setDraft] = useState("");
+
+  const commitDraft = () => {
+    const trimmed = draft.trim().replace(/,+$/, "").trim();
+    if (!trimmed) {
+      setDraft("");
+      return;
+    }
+    const exists = items.some(
+      (item) => item.toLowerCase() === trimmed.toLowerCase()
+    );
+    if (!exists) {
+      onAdd(trimmed);
+    }
+    setDraft("");
+  };
 
   return (
     <div className="space-y-1.5">
@@ -136,7 +148,7 @@ function ChipMultiSelect({
         {label} <span className="text-red-500">*</span>
       </Label>
 
-      <div className="min-h-11 rounded-lg border border-input bg-background shadow-2xs px-3 py-2 flex flex-wrap items-center gap-1.5 focus-within:ring-2 focus-within:ring-primary/20 transition-colors">
+      <div className="min-h-11 rounded-lg border border-input bg-background shadow-2xs px-3 py-1.5 flex flex-wrap items-center gap-1.5 focus-within:ring-2 focus-within:ring-primary/20 transition-colors">
         <Icon className="h-4 w-4 text-muted-foreground shrink-0 mr-1" />
         {items.map((item) => (
           <Badge
@@ -156,25 +168,43 @@ function ChipMultiSelect({
           </Badge>
         ))}
 
-        {available.length > 0 && (
-          <Select
-            value=""
-            onValueChange={(val) => {
-              if (val) onAdd(val);
+        <div className="flex items-center flex-1 min-w-[160px] gap-1.5">
+          <Input
+            type="text"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === ",") {
+                e.preventDefault();
+                commitDraft();
+              } else if (
+                e.key === "Backspace" &&
+                !draft &&
+                items.length > 0
+              ) {
+                onRemove(items[items.length - 1]);
+              }
             }}
-          >
-            <SelectTrigger className="h-7 w-auto min-w-[115px] border-0 bg-transparent shadow-none px-1.5 text-xs text-primary font-medium focus:ring-0">
-              <SelectValue placeholder={placeholder} />
-            </SelectTrigger>
-            <SelectContent className="rounded-xl">
-              {available.map((opt) => (
-                <SelectItem key={opt} value={opt}>
-                  {opt}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
+            onBlur={commitDraft}
+            placeholder={placeholder}
+            style={{ backgroundColor: "transparent" }}
+            className="h-7 px-1 border-0 !bg-transparent shadow-none outline-none focus-visible:ring-0 focus-visible:border-transparent text-sm text-foreground w-full rounded-none"
+          />
+          {draft.trim() && (
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onMouseDown={(e) => {
+                e.preventDefault();
+                commitDraft();
+              }}
+              className="h-6 px-2 text-xs text-primary hover:text-primary font-medium cursor-pointer shrink-0"
+            >
+              + Add
+            </Button>
+          )}
+        </div>
       </div>
       {helperText && (
         <p className="text-[11px] text-muted-foreground">{helperText}</p>
@@ -189,6 +219,8 @@ export default function CareerAssessmentWizard({
   onComplete?: (state: AssessmentState) => void;
 }) {
   const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [customIndustryError, setCustomIndustryError] = useState("");
   const [formState, setFormState] =
     useState<AssessmentState>(DEFAULT_ASSESSMENT);
 
@@ -213,6 +245,38 @@ export default function CareerAssessmentWizard({
     setFormState((prev) => ({ ...prev, [key]: value }));
   };
 
+  const resolvedIndustry =
+    formState.industry === "Others"
+      ? formState.customIndustry?.trim() || "Others"
+      : formState.industry;
+
+  const validateStepOne = () => {
+    if (
+      formState.industry === "Others" &&
+      !formState.customIndustry?.trim()
+    ) {
+      setCustomIndustryError("Please enter your industry");
+      toast.error("Please enter your industry before continuing.");
+      return false;
+    }
+    setCustomIndustryError("");
+
+    if (formState.skills.length === 0) {
+      toast.error("Please add at least one skill.");
+      return false;
+    }
+    if (formState.interests.length === 0) {
+      toast.error("Please add at least one career interest.");
+      return false;
+    }
+    return true;
+  };
+
+  const handleNextStep = () => {
+    if (step === 1 && !validateStepOne()) return;
+    setStep((s) => (s < 3 ? ((s + 1) as 2 | 3) : s));
+  };
+
   const handleSaveProgress = () => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(formState));
@@ -222,12 +286,47 @@ export default function CareerAssessmentWizard({
     }
   };
 
-  const handleGenerate = () => {
+  const handleGenerate = async () => {
+    if (!validateStepOne()) {
+      setStep(1);
+      return;
+    }
+
+    const payload: AssessmentState = {
+      ...formState,
+      industry: resolvedIndustry,
+    };
+
+    setIsSubmitting(true);
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(formState));
-    } catch {}
-    toast.success(`Personalized ${formState.targetCareer} roadmap generated!`);
-    onComplete?.(formState);
+      const response = await fetch("/api/career-assessment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formState),
+      });
+
+      const result = (await response.json()) as {
+        error?: string;
+        assessment?: AssessmentState;
+      };
+
+      if (!response.ok) {
+        toast.error(result.error || "Unable to submit career assessment.");
+        return;
+      }
+
+      const finalState = result.assessment ?? payload;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(finalState));
+      } catch {}
+
+      toast.success(`Personalized ${finalState.targetCareer} roadmap generated!`);
+      onComplete?.(finalState);
+    } catch {
+      toast.error("Network error while submitting your career assessment.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -359,15 +458,57 @@ export default function CareerAssessmentWizard({
                 options={ROLE_OPTIONS}
                 onChange={(v) => updateField("currentRole", v)}
               />
-              <div className="md:col-span-2">
+              <div className="md:col-span-2 space-y-3">
                 <IconSelectField
                   label="Industry"
                   icon={Building2}
                   value={formState.industry}
                   placeholder="Select industry"
                   options={INDUSTRY_OPTIONS}
-                  onChange={(v) => updateField("industry", v)}
+                  onChange={(v) => {
+                    updateField("industry", v);
+                    if (v !== "Others") {
+                      updateField("customIndustry", "");
+                      setCustomIndustryError("");
+                    }
+                  }}
                 />
+
+                {formState.industry === "Others" && (
+                  <div className="space-y-1.5">
+                    <Label
+                      htmlFor="custom-industry"
+                      className="text-xs font-medium text-foreground"
+                    >
+                      Specify Your Industry{" "}
+                      <span className="text-red-500">*</span>
+                    </Label>
+                    <div className="relative">
+                      <Building2 className="h-4 w-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <Input
+                        id="custom-industry"
+                        type="text"
+                        value={formState.customIndustry || ""}
+                        onChange={(e) => {
+                          updateField("customIndustry", e.target.value);
+                          if (e.target.value.trim()) setCustomIndustryError("");
+                        }}
+                        placeholder="Enter your industry (e.g., Manufacturing, Media, Logistics)"
+                        className={cn(
+                          "h-10 pl-9 pr-3 rounded-lg bg-background shadow-2xs text-sm",
+                          customIndustryError
+                            ? "border-red-500"
+                            : "border-input"
+                        )}
+                      />
+                    </div>
+                    {customIndustryError && (
+                      <p className="text-xs text-red-500">
+                        {customIndustryError}
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           </section>
@@ -387,13 +528,12 @@ export default function CareerAssessmentWizard({
             </div>
 
             <div className="space-y-4">
-              <ChipMultiSelect
+              <ChipTagInput
                 label="Skills"
                 icon={Layers}
                 items={formState.skills}
-                options={SKILL_OPTIONS}
-                placeholder="+ Add skill"
-                helperText="Add 2–5 core technical or analytical skills you already use."
+                placeholder="Type a skill and press Enter..."
+                helperText="Type any skill and press Enter or comma (e.g., SQL, Python, Figma)."
                 onAdd={(val) =>
                   updateField("skills", [...formState.skills, val])
                 }
@@ -405,13 +545,12 @@ export default function CareerAssessmentWizard({
                 }
               />
 
-              <ChipMultiSelect
+              <ChipTagInput
                 label="Interests"
                 icon={Heart}
                 items={formState.interests}
-                options={INTEREST_OPTIONS}
-                placeholder="+ Add interest"
-                helperText="Pick the tracks and problem spaces that excite you most."
+                placeholder="Type an interest and press Enter..."
+                helperText="Type any career track or domain and press Enter or comma."
                 onAdd={(val) =>
                   updateField("interests", [...formState.interests, val])
                 }
@@ -518,7 +657,7 @@ export default function CareerAssessmentWizard({
           <div>
             <div className="text-xs text-muted-foreground">Industry</div>
             <div className="font-medium text-foreground mt-0.5">
-              {formState.industry}
+              {resolvedIndustry}
             </div>
           </div>
           <div>
@@ -575,9 +714,7 @@ export default function CareerAssessmentWizard({
           {step < 3 ? (
             <Button
               type="button"
-              onClick={() =>
-                setStep((s) => (s < 3 ? ((s + 1) as 2 | 3) : s))
-              }
+              onClick={handleNextStep}
               className="rounded-lg h-10 px-5 bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-semibold cursor-pointer"
             >
               <span>
@@ -590,11 +727,12 @@ export default function CareerAssessmentWizard({
           ) : (
             <Button
               type="button"
+              disabled={isSubmitting}
               onClick={handleGenerate}
               className="rounded-lg h-10 px-5 bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-semibold cursor-pointer"
             >
               <Sparkles className="h-4 w-4 mr-1.5" />
-              Generate Career Roadmap
+              {isSubmitting ? "Generating..." : "Generate Career Roadmap"}
             </Button>
           )}
         </div>
