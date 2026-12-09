@@ -109,10 +109,10 @@ export default function Nav() {
                 ) : (
                   <Link
                     href="/login"
-                    className={`${buttonVariants({ variant: "ghost" })} rounded-xl px-4 py-2 h-auto text-sm font-medium transition-all ${
+                    className={`inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-medium transition-all ${
                       isScrolled
-                        ? "text-foreground hover:bg-muted"
-                        : "text-white hover:bg-white/10"
+                        ? "text-foreground hover:text-foreground hover:bg-muted"
+                        : "text-white/90 hover:text-white hover:bg-white/15"
                     }`}
                   >
                     Login
