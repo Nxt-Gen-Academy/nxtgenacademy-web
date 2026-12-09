@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useAuthSession } from "@/lib/use-auth-session";
 import {
   ArrowLeft,
   ArrowRight,
@@ -213,11 +214,31 @@ function ChipTagInput({
   );
 }
 
+function mapTimelineToMonths(timeline: string): number {
+  if (timeline.includes("Within 3 months")) return 3;
+  if (timeline.includes("3 – 6")) return 6;
+  if (timeline.includes("6 – 12")) return 9;
+  return 12;
+}
+
+function mapHoursToNumber(hours: string): number {
+  if (hours.includes("Less than 5")) return 4;
+  if (hours.includes("5 – 10")) return 8;
+  if (hours.includes("10 – 15")) return 12;
+  return 18;
+}
+
+function mapRoleToExperienceYears(role: string): number {
+  if (role.toLowerCase().includes("student")) return 0;
+  return 3;
+}
+
 export default function CareerAssessmentWizard({
   onComplete,
 }: {
-  onComplete?: (state: AssessmentState) => void;
+  onComplete?: (result: { state: AssessmentState; reportId?: string }) => void;
 }) {
+  const { data: session } = useAuthSession();
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [customIndustryError, setCustomIndustryError] = useState("");
@@ -292,7 +313,24 @@ export default function CareerAssessmentWizard({
       return;
     }
 
-    const payload: AssessmentState = {
+    const apiPayload = {
+      fullName: session?.user.name || "NxtGen Learner",
+      education: formState.education,
+      experienceYears: mapRoleToExperienceYears(formState.currentRole),
+      currentRole: formState.currentRole,
+      industry: formState.industry,
+      customIndustry: formState.customIndustry?.trim() || undefined,
+      skills: formState.skills,
+      interests: formState.interests,
+      targetRole: formState.targetCareer,
+      targetTimelineMonths: mapTimelineToMonths(formState.timeline),
+      preferredLearningHoursPerWeek: mapHoursToNumber(formState.learningHours),
+      location: "India",
+      learningStyle: formState.learningStyle,
+      careerGoalNote: formState.careerGoalNote,
+    };
+
+    const persistedState: AssessmentState = {
       ...formState,
       industry: resolvedIndustry,
     };
@@ -302,12 +340,12 @@ export default function CareerAssessmentWizard({
       const response = await fetch("/api/career-assessment", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formState),
+        body: JSON.stringify(apiPayload),
       });
 
       const result = (await response.json()) as {
         error?: string;
-        assessment?: AssessmentState;
+        reportId?: string;
       };
 
       if (!response.ok) {
@@ -315,13 +353,14 @@ export default function CareerAssessmentWizard({
         return;
       }
 
-      const finalState = result.assessment ?? payload;
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(finalState));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(persistedState));
       } catch {}
 
-      toast.success(`Personalized ${finalState.targetCareer} roadmap generated!`);
-      onComplete?.(finalState);
+      toast.success(
+        `Personalized ${formState.targetCareer} roadmap generated!`
+      );
+      onComplete?.({ state: persistedState, reportId: result.reportId });
     } catch {
       toast.error("Network error while submitting your career assessment.");
     } finally {

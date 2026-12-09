@@ -1,65 +1,136 @@
 import { NextResponse } from "next/server";
 import * as z from "zod";
+import { getAuthenticatedUser } from "@/lib/auth-server";
+import { prisma } from "@/lib/prisma";
+import { generateCareerReport } from "@/lib/ai/provider";
+import { assessmentSchema } from "@/lib/validation/assessment";
+import type { Prisma } from "@/lib/generated/prisma";
 
-const careerAssessmentSchema = z
-  .object({
-    education: z.string().trim().min(1, "Education is required"),
-    currentRole: z.string().trim().min(1, "Current role is required"),
-    industry: z.string().trim().min(1, "Industry is required"),
-    customIndustry: z.string().trim().optional(),
-    skills: z.array(z.string().trim().min(1)).min(1, "Select at least one skill"),
-    interests: z
-      .array(z.string().trim().min(1))
-      .min(1, "Select at least one interest"),
-    targetCareer: z.string().trim().min(1, "Target career is required"),
-    learningHours: z.string().trim().min(1, "Learning hours are required"),
-    timeline: z.string().trim().min(1, "Timeline is required"),
-    learningStyle: z.string().trim().optional(),
-    careerGoalNote: z.string().trim().optional(),
-  })
-  .refine(
-    (data) =>
-      data.industry !== "Others" || Boolean(data.customIndustry?.trim()),
-    {
-      message: "Please specify your industry",
-      path: ["customIndustry"],
-    }
-  );
+const requestSchema = assessmentSchema.extend({
+  customIndustry: z.string().trim().max(120).optional(),
+  learningStyle: z.string().trim().max(160).optional(),
+  careerGoalNote: z.string().trim().max(1000).optional(),
+});
 
 export async function POST(req: Request) {
+  const user = await getAuthenticatedUser();
+  if (!user) {
+    return NextResponse.json(
+      { error: "Authentication required. Please sign in to generate a report." },
+      { status: 401 }
+    );
+  }
+
+  let body: unknown;
   try {
-    const body: unknown = await req.json();
-    const parsed = careerAssessmentSchema.safeParse(body);
+    body = await req.json();
+  } catch {
+    return NextResponse.json(
+      { error: "Invalid JSON request body." },
+      { status: 400 }
+    );
+  }
 
-    if (!parsed.success) {
-      return NextResponse.json(
-        {
-          error:
-            parsed.error.issues[0]?.message ||
-            "Invalid career assessment payload",
+  const parsed = requestSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      {
+        error:
+          parsed.error.issues[0]?.message || "Invalid career assessment input.",
+      },
+      { status: 400 }
+    );
+  }
+
+  const data = parsed.data;
+  const resolvedIndustry =
+    data.industry === "Others" && data.customIndustry?.trim()
+      ? data.customIndustry.trim()
+      : data.industry;
+
+  if (data.industry === "Others" && !data.customIndustry?.trim()) {
+    return NextResponse.json(
+      { error: "Please specify your industry." },
+      { status: 400 }
+    );
+  }
+
+  const profileInput = {
+    fullName: data.fullName || user.name,
+    education: data.education,
+    experienceYears: data.experienceYears,
+    currentRole: data.currentRole,
+    industry: resolvedIndustry,
+    skills: data.skills,
+    interests: data.interests,
+    targetRole: data.targetRole,
+    targetTimelineMonths: data.targetTimelineMonths,
+    preferredLearningHoursPerWeek: data.preferredLearningHoursPerWeek,
+    location: data.location,
+  };
+
+  let report;
+  try {
+    report = await generateCareerReport(profileInput);
+  } catch (err) {
+    console.error("[Career Assessment] AI Provider Error:", err);
+    return NextResponse.json(
+      {
+        error:
+          "Unable to generate your career report right now. Please try again shortly.",
+      },
+      { status: 502 }
+    );
+  }
+
+  try {
+    const assessment = await prisma.careerAssessment.create({
+      data: {
+        userId: user.id,
+        fullName: profileInput.fullName,
+        education: profileInput.education,
+        experienceYears: profileInput.experienceYears,
+        currentRole: profileInput.currentRole,
+        industry: profileInput.industry,
+        skills: profileInput.skills,
+        interests: profileInput.interests,
+        targetRole: profileInput.targetRole,
+        targetTimelineMonths: profileInput.targetTimelineMonths,
+        preferredLearningHoursPerWeek:
+          profileInput.preferredLearningHoursPerWeek,
+        location: profileInput.location,
+        learningStyle: data.learningStyle || null,
+        careerGoalNote: data.careerGoalNote || null,
+        reports: {
+          create: {
+            userId: user.id,
+            readinessScore: report.readinessScore,
+            summary: report.summary,
+            reportData: report as unknown as Prisma.InputJsonValue,
+          },
         },
-        { status: 400 }
-      );
-    }
-
-    const data = parsed.data;
-    const resolvedIndustry =
-      data.industry === "Others" && data.customIndustry
-        ? data.customIndustry
-        : data.industry;
-
-    return NextResponse.json({
-      success: true,
-      assessment: {
-        ...data,
-        industry: resolvedIndustry,
+      },
+      include: {
+        reports: true,
       },
     });
-  } catch (error) {
-    console.error("[Career Assessment API] Error:", error);
+
+    const createdReport = assessment.reports[0];
+    if (!createdReport) {
+      throw new Error("Report relation was not created.");
+    }
+
+    return NextResponse.json({
+      assessmentId: assessment.id,
+      reportId: createdReport.id,
+      createdAt: createdReport.createdAt.toISOString(),
+      report,
+    });
+  } catch (err) {
+    console.error("[Career Assessment] Persistence Error:", err);
     return NextResponse.json(
-      { error: "Failed to process career assessment" },
-      { status: 500 }
+      { error: "Failed to save your career report. Please try again." },
+      { status: 502 }
     );
   }
 }
