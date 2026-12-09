@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   BarChart3,
   Clock,
-  ExternalLink,
   Plus,
   Sparkles,
 } from "lucide-react";
@@ -114,13 +113,6 @@ export default function CareerReportsPage() {
                   <Clock className="h-3.5 w-3.5" />
                   Saved Reports ({reports.length})
                 </span>
-                <Link
-                  href={`/dashboard/reports/${activeReport.id}`}
-                  className="text-xs text-primary hover:underline inline-flex items-center gap-1"
-                >
-                  Open standalone view
-                  <ExternalLink className="h-3 w-3" />
-                </Link>
               </div>
 
               <div className="flex flex-wrap gap-2">
