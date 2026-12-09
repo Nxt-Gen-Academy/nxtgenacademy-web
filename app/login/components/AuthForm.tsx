@@ -9,7 +9,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
-import { authClient } from "@/lib/auth-client";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { useAuthSession } from "@/lib/use-auth-session";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -86,16 +86,23 @@ function SignInFormFields({
 
   const onSubmit = async (values: SignInFormValues) => {
     onError("");
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) {
+      onError(
+        "Supabase Auth is not configured. Please check your environment variables."
+      );
+      return;
+    }
+
     try {
-      const res = await authClient.signIn.email({
+      const { error } = await supabase.auth.signInWithPassword({
         email: values.email.trim(),
         password: values.password,
-        callbackURL: "/dashboard",
       });
 
-      if (res?.error) {
+      if (error) {
         onError(
-          res.error.message || "Invalid email or password. Please try again."
+          error.message || "Invalid email or password. Please try again."
         );
         return;
       }
@@ -212,23 +219,44 @@ function SignUpFormFields({
 
   const onSubmit = async (values: SignUpFormValues) => {
     onError("");
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) {
+      onError(
+        "Supabase Auth is not configured. Please check your environment variables."
+      );
+      return;
+    }
+
     try {
-      const res = await authClient.signUp.email({
-        name: values.name.trim(),
+      const { data, error } = await supabase.auth.signUp({
         email: values.email.trim(),
         password: values.password,
-        callbackURL: "/dashboard",
+        options: {
+          data: {
+            full_name: values.name.trim(),
+            name: values.name.trim(),
+          },
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(
+            "/dashboard"
+          )}`,
+        },
       });
 
-      if (res?.error) {
+      if (error) {
         onError(
-          res.error.message || "Unable to create account. Please try again."
+          error.message || "Unable to create account. Please try again."
         );
         return;
       }
 
-      toast.success("Account created! Redirecting to dashboard...");
-      onSuccess();
+      if (data.session) {
+        toast.success("Account created! Redirecting to dashboard...");
+        onSuccess();
+      } else {
+        toast.success(
+          "Account created! Please check your email to confirm your account."
+        );
+      }
     } catch (err) {
       console.error("Create account error:", err);
       onError("Unable to create account right now. Please try again.");
