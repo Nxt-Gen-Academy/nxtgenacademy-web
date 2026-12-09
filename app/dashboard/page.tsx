@@ -11,12 +11,8 @@ export default function DashboardPage() {
     <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 lg:gap-10 items-start">
       <div className="xl:col-span-8">
         <CareerAssessmentWizard
-          onComplete={({ reportId }) => {
-            if (reportId) {
-              router.push(`/dashboard/reports/${reportId}`);
-            } else {
-              router.push("/dashboard/reports");
-            }
+          onComplete={() => {
+            router.push("/dashboard/reports");
           }}
         />
       </div>
