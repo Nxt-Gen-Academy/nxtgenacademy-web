@@ -2,106 +2,202 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { BarChart3 } from "lucide-react";
+import {
+  BarChart3,
+  Clock,
+  ExternalLink,
+  Plus,
+  Sparkles,
+} from "lucide-react";
+import type { CareerReport } from "@/lib/ai/report-schema";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import CoachSidebarCard from "../components/CoachSidebarCard";
-import type { AssessmentState } from "../data";
+import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
+import CareerReportView from "../components/CareerReportView";
+
+interface SavedReportItem {
+  id: string;
+  readinessScore: number;
+  summary: string;
+  reportData: CareerReport;
+  createdAt: string;
+  assessment: {
+    targetRole: string;
+    currentRole: string;
+    industry: string;
+  };
+}
+
+function ReportsLoadingSkeleton() {
+  return (
+    <div className="space-y-6">
+      <div className="rounded-2xl border border-border/80 bg-card p-6 sm:p-8 space-y-6">
+        <div className="flex flex-col lg:flex-row justify-between gap-6">
+          <div className="space-y-3 flex-1">
+            <Skeleton className="h-5 w-32 rounded-full" />
+            <Skeleton className="h-8 w-72" />
+            <Skeleton className="h-4 w-full max-w-xl" />
+            <Skeleton className="h-4 w-4/5 max-w-lg" />
+          </div>
+          <Skeleton className="h-28 w-full lg:w-72 rounded-2xl" />
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+          <Skeleton className="h-18 rounded-xl" />
+          <Skeleton className="h-18 rounded-xl" />
+          <Skeleton className="h-18 rounded-xl" />
+          <Skeleton className="h-18 rounded-xl" />
+        </div>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Skeleton className="h-40 rounded-2xl" />
+        <Skeleton className="h-40 rounded-2xl" />
+      </div>
+    </div>
+  );
+}
 
 export default function CareerReportsPage() {
-  const [savedAssessment, setSavedAssessment] =
-    useState<AssessmentState | null>(null);
+  const [reports, setReports] = useState<SavedReportItem[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem("nxtgen_career_assessment_v1");
-      if (saved) setSavedAssessment(JSON.parse(saved) as AssessmentState);
-    } catch {}
+    fetch("/api/career-reports")
+      .then((res) => (res.ok ? res.json() : { reports: [] }))
+      .then((data: { reports?: SavedReportItem[] }) => {
+        const list = data.reports ?? [];
+        setReports(list);
+        if (list.length > 0) {
+          setSelectedId(list[0].id);
+        }
+      })
+      .catch(() => setReports([]))
+      .finally(() => setLoading(false));
   }, []);
 
+  const activeReport =
+    reports.find((item) => item.id === selectedId) ?? reports[0];
+
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 lg:gap-10 items-start">
-      <div className="xl:col-span-8 space-y-6">
-        <div className="flex items-center gap-3 pb-5 border-b border-border/70">
-          <div className="h-10 w-10 rounded-xl bg-accent text-primary flex items-center justify-center shrink-0">
-            <BarChart3 className="h-5 w-5" />
-          </div>
-          <div>
-            <h1 className="font-heading text-2xl font-medium text-foreground">
-              My Career Reports
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              Personalized skill gap analysis and role fit recommendations
-            </p>
-          </div>
+    <div className="w-full px-1 sm:px-3 lg:px-6 py-2 space-y-10">
+      {/* Unified Top Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pb-8 border-b border-border/70">
+        <div className="space-y-1">
+          <h1 className="font-heading text-2xl sm:text-3xl font-medium tracking-tight text-foreground">
+            My Career Reports
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            AI-generated readiness scores, skill gap analysis, and personalized
+            transition roadmaps.
+          </p>
         </div>
 
-        {savedAssessment ? (
-          <div className="space-y-5">
-            <div className="rounded-2xl border border-border bg-muted/25 p-6 space-y-3">
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <h2 className="font-heading text-lg font-semibold text-foreground">
-                  Target Role: {savedAssessment.targetCareer}
-                </h2>
-                <Badge className="rounded-full bg-primary text-primary-foreground">
-                  Recommended Path
-                </Badge>
+        <Link
+          href="/dashboard"
+          className={cn(buttonVariants(), "rounded-xl shrink-0 gap-1.5")}
+        >
+          <Plus className="h-4 w-4" />
+          New Assessment
+        </Link>
+      </div>
+
+      {loading ? (
+        <ReportsLoadingSkeleton />
+      ) : activeReport ? (
+        <div className="space-y-6">
+          {/* Saved Reports Switcher */}
+          {reports.length > 1 && (
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-muted-foreground inline-flex items-center gap-1.5">
+                  <Clock className="h-3.5 w-3.5" />
+                  Saved Reports ({reports.length})
+                </span>
+                <Link
+                  href={`/dashboard/reports/${activeReport.id}`}
+                  className="text-xs text-primary hover:underline inline-flex items-center gap-1"
+                >
+                  Open standalone view
+                  <ExternalLink className="h-3 w-3" />
+                </Link>
               </div>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                Based on your background in{" "}
-                <strong className="text-foreground">
-                  {savedAssessment.currentRole}
-                </strong>{" "}
-                ({savedAssessment.industry}) and{" "}
-                <strong className="text-foreground">
-                  {savedAssessment.education}
-                </strong>
-                , committing{" "}
-                <strong className="text-foreground">
-                  {savedAssessment.learningHours}
-                </strong>{" "}
-                positions you well for a transition{" "}
-                <strong className="text-foreground">
-                  {savedAssessment.timeline.toLowerCase()}
-                </strong>
-                .
-              </p>
-              <div className="pt-2 flex flex-wrap gap-1.5">
-                {savedAssessment.skills.map((skill) => (
-                  <Badge
-                    key={skill}
-                    variant="secondary"
-                    className="rounded-lg"
-                  >
-                    {skill}
-                  </Badge>
-                ))}
+
+              <div className="flex flex-wrap gap-2">
+                {reports.map((item) => {
+                  const isActive = item.id === activeReport.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setSelectedId(item.id)}
+                      className={cn(
+                        "inline-flex items-center gap-2.5 rounded-xl border px-3.5 py-2 text-left transition-all cursor-pointer",
+                        isActive
+                          ? "border-primary bg-primary/[0.06] text-foreground shadow-2xs"
+                          : "border-border/80 bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                      )}
+                    >
+                      <div className="text-xs">
+                        <span className="font-medium text-foreground">
+                          {item.assessment?.targetRole || "Career Report"}
+                        </span>
+                        <span className="text-muted-foreground ml-1.5">
+                          •{" "}
+                          {new Date(item.createdAt).toLocaleDateString(
+                            "en-IN",
+                            {
+                              day: "numeric",
+                              month: "short",
+                            }
+                          )}
+                        </span>
+                      </div>
+                      <Badge
+                        variant={isActive ? "default" : "secondary"}
+                        className="rounded-full text-[11px] px-2 py-0"
+                      >
+                        {item.readinessScore}/100
+                      </Badge>
+                    </button>
+                  );
+                })}
               </div>
             </div>
+          )}
 
-            <Link
-              href="/dashboard"
-              className={`${buttonVariants({ variant: "outline" })} rounded-xl`}
-            >
-              Update Career Assessment
-            </Link>
+          <CareerReportView
+            report={activeReport.reportData}
+            targetRole={activeReport.assessment?.targetRole}
+            currentRole={activeReport.assessment?.currentRole}
+            industry={activeReport.assessment?.industry}
+            createdAt={activeReport.createdAt}
+          />
+        </div>
+      ) : (
+        <div className="rounded-2xl border border-dashed border-border bg-card/50 p-10 sm:p-14 text-center space-y-4">
+          <div className="h-12 w-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto">
+            <BarChart3 className="h-6 w-6" />
           </div>
-        ) : (
-          <div className="rounded-2xl border border-dashed border-border p-8 text-center space-y-3">
-            <p className="text-sm text-muted-foreground">
-              Complete your Career Assessment to unlock your personalized career
-              report.
+          <div className="space-y-1.5 max-w-md mx-auto">
+            <h2 className="font-heading text-lg font-medium text-foreground">
+              No career reports yet
+            </h2>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              Complete your Career Assessment to receive a personalized
+              readiness score, skill gap breakdown, and phased transition
+              roadmap.
             </p>
-            <Link href="/dashboard" className={`${buttonVariants()} rounded-xl`}>
-              Start Career Assessment
-            </Link>
           </div>
-        )}
-      </div>
-
-      <div className="xl:col-span-4 xl:sticky xl:top-20">
-        <CoachSidebarCard />
-      </div>
+          <Link
+            href="/dashboard"
+            className={cn(buttonVariants(), "rounded-xl gap-1.5")}
+          >
+            <Sparkles className="h-4 w-4" />
+            Start Career Assessment
+          </Link>
+        </div>
+      )}
     </div>
   );
 }

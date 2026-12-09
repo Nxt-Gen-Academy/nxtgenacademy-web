@@ -39,7 +39,11 @@ function createPrisma() {
   return new PrismaClient({ adapter: new PrismaPg(pool) });
 }
 
-export const prisma = globalForPrisma.prisma ?? createPrisma();
+const cachedPrisma = globalForPrisma.prisma;
+export const prisma =
+  cachedPrisma && "careerAssessment" in cachedPrisma
+    ? cachedPrisma
+    : createPrisma();
 
 if (process.env.NODE_ENV !== "production") {
   globalForPrisma.prisma = prisma;
