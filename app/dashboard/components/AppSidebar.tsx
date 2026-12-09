@@ -16,10 +16,10 @@ import {
 
 import type { AuthUser } from "@/lib/use-auth-session";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -78,59 +78,23 @@ export default function AppSidebar({
       collapsible="icon"
       className="border-r border-border [&_[data-slot=sidebar-inner]]:bg-muted/45"
     >
-      {/* Top Brand Header (Fulcrum / Fintrack minimal style) */}
+      {/* Top Brand Header */}
       <SidebarHeader className="px-3.5 pt-4 pb-2">
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button
-                type="button"
-                variant="ghost"
-                className="w-full h-9 px-2 justify-between rounded-lg hover:bg-muted/70 text-foreground cursor-pointer group-data-[collapsible=icon]:w-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
-              />
-            }
-          >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <Image
-                src="/logo.png"
-                alt="NxtGen Academy"
-                width={24}
-                height={24}
-                className="h-6 w-6 rounded-md object-contain shrink-0"
-              />
-              <span className="font-heading text-[15px] font-semibold tracking-tight truncate group-data-[collapsible=icon]:hidden">
-                NxtGen
-              </span>
-            </div>
-            <ChevronsUpDown className="h-3.5 w-3.5 text-muted-foreground shrink-0 group-data-[collapsible=icon]:hidden" />
-          </DropdownMenuTrigger>
-
-          <DropdownMenuContent align="start" className="w-56 rounded-xl">
-            <DropdownMenuLabel className="text-xs text-muted-foreground font-normal">
-              NxtGen AI Career Coach
-            </DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem className="cursor-pointer">
-              <Link href="/" className="w-full">
-                Back to Website
-              </Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem className="cursor-pointer">
-              <Link href="/dashboard" className="w-full">
-                Career Assessment
-              </Link>
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onClick={onLogout}
-              disabled={isLoggingOut}
-              className="text-destructive focus:text-destructive cursor-pointer"
-            >
-              <LogOut className="h-3.5 w-3.5 mr-2" />
-              <span>{isLoggingOut ? "Logging out..." : "Log out"}</span>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <Link
+          href="/dashboard/overview"
+          className="flex items-center gap-2.5 h-9 px-2 rounded-lg hover:bg-muted/70 text-foreground transition-colors group-data-[collapsible=icon]:w-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
+        >
+          <Image
+            src="/logo.png"
+            alt="NxtGen Academy"
+            width={24}
+            height={24}
+            className="h-6 w-6 rounded-md object-contain shrink-0"
+          />
+          <span className="font-heading text-[15px] font-semibold tracking-tight truncate group-data-[collapsible=icon]:hidden">
+            NxtGen
+          </span>
+        </Link>
       </SidebarHeader>
 
       <SidebarContent className="px-2.5 py-2">
@@ -233,7 +197,6 @@ export default function AppSidebar({
                 render={
                   <SidebarMenuButton
                     size="lg"
-                    tooltip={user.name || "Account"}
                     className="h-auto rounded-xl border border-border/80 bg-card p-2 hover:bg-muted/50 shadow-2xs cursor-pointer group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:shadow-none"
                   />
                 }
@@ -264,16 +227,19 @@ export default function AppSidebar({
               <DropdownMenuContent
                 side="top"
                 align="start"
+                sideOffset={8}
                 className="w-56 rounded-xl"
               >
-                <DropdownMenuLabel className="font-normal">
-                  <p className="text-xs font-semibold text-foreground truncate">
-                    {user.name}
-                  </p>
-                  <p className="text-[11px] text-muted-foreground truncate">
-                    {user.email}
-                  </p>
-                </DropdownMenuLabel>
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel className="font-normal">
+                    <p className="text-xs font-semibold text-foreground truncate">
+                      {user.name}
+                    </p>
+                    <p className="text-[11px] text-muted-foreground truncate">
+                      {user.email}
+                    </p>
+                  </DropdownMenuLabel>
+                </DropdownMenuGroup>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   onClick={onLogout}

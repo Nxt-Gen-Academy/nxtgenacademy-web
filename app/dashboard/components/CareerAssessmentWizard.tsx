@@ -25,7 +25,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Progress } from "@/components/ui/progress";
 import {
   Select,
   SelectContent,
@@ -85,7 +84,7 @@ function IconSelectField({
           if (v) onChange(v);
         }}
       >
-        <SelectTrigger className="w-full min-h-10 px-3 rounded-lg border border-input bg-background shadow-2xs text-sm text-foreground hover:border-foreground/25 focus:ring-2 focus:ring-primary/20 transition-colors">
+        <SelectTrigger className="w-full min-h-11 px-3.5 rounded-xl border border-border/80 bg-background shadow-2xs text-sm text-foreground hover:border-foreground/25 focus:ring-2 focus:ring-primary/20 transition-colors">
           <div className="flex items-center gap-2.5 min-w-0">
             <Icon className="h-4 w-4 text-muted-foreground shrink-0" />
             <span className="truncate">
@@ -148,13 +147,13 @@ function ChipTagInput({
         {label} <span className="text-red-500">*</span>
       </Label>
 
-      <div className="min-h-11 rounded-lg border border-input bg-background shadow-2xs px-3 py-1.5 flex flex-wrap items-center gap-1.5 focus-within:ring-2 focus-within:ring-primary/20 transition-colors">
+      <div className="min-h-11 rounded-xl border border-border/80 bg-background shadow-2xs px-3.5 py-2 flex flex-wrap items-center gap-1.5 focus-within:ring-2 focus-within:ring-primary/20 transition-colors">
         <Icon className="h-4 w-4 text-muted-foreground shrink-0 mr-1" />
         {items.map((item) => (
           <Badge
             key={item}
             variant="secondary"
-            className="rounded-md bg-muted/80 text-foreground border border-border/70 px-2 py-0.5 text-xs font-medium flex items-center gap-1.5"
+            className="rounded-md bg-background text-foreground border border-border/80 px-2 py-0.5 text-xs font-medium flex items-center gap-1.5"
           >
             <span>{item}</span>
             <button
@@ -243,8 +242,6 @@ export default function CareerAssessmentWizard({
   const [customIndustryError, setCustomIndustryError] = useState("");
   const [formState, setFormState] =
     useState<AssessmentState>(DEFAULT_ASSESSMENT);
-
-  const progress = step === 1 ? 33 : step === 2 ? 67 : 100;
 
   const updateField = <K extends keyof AssessmentState>(
     key: K,
@@ -411,32 +408,27 @@ export default function CareerAssessmentWizard({
               );
             })}
           </div>
-
-          <div className="flex items-center gap-2.5 sm:min-w-[190px]">
-            <span className="text-[11px] font-medium text-muted-foreground whitespace-nowrap">
-              Step {step} of 3
-            </span>
-            <Progress value={progress} className="h-1.5 flex-1" />
-            <span className="text-[11px] font-semibold text-foreground w-8 text-right">
-              {progress}%
-            </span>
-          </div>
         </div>
       </div>
 
-      {/* Step 1: Grouped Clean Sections */}
+      {/* Step 1: Grouped Clean Card Sections */}
       {step === 1 && (
-        <div className="space-y-8">
+        <div className="space-y-6">
           {/* Group 1: Academic & Role Background */}
-          <section className="space-y-5">
-            <div className="space-y-1.5">
-              <h2 className="font-heading text-sm font-semibold text-foreground">
-                Academic &amp; Role Background
-              </h2>
-              <p className="text-xs text-muted-foreground">
-                Your current foundation helps calibrate the starting level of
-                your roadmap.
-              </p>
+          <section className="rounded-2xl border border-border/80 bg-card p-6 sm:p-7 space-y-6">
+            <div className="flex items-start gap-3">
+              <div className="h-8 w-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5">
+                <GraduationCap className="h-4 w-4" />
+              </div>
+              <div className="space-y-1.5">
+                <h2 className="font-heading text-base font-medium text-foreground">
+                  Academic &amp; Role Background
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  Your current foundation helps calibrate the starting level of
+                  your roadmap.
+                </p>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -493,10 +485,10 @@ export default function CareerAssessmentWizard({
                         }}
                         placeholder="Enter your industry (e.g., Manufacturing, Media, Logistics)"
                         className={cn(
-                          "h-10 pl-9 pr-3 rounded-lg bg-background shadow-2xs text-sm",
+                          "h-11 pl-9 pr-3.5 rounded-xl bg-background shadow-2xs text-sm",
                           customIndustryError
                             ? "border-red-500"
-                            : "border-input"
+                            : "border-border/80"
                         )}
                       />
                     </div>
@@ -511,18 +503,21 @@ export default function CareerAssessmentWizard({
             </div>
           </section>
 
-          <Separator className="bg-border/60" />
-
           {/* Group 2: Skills & Interests */}
-          <section className="space-y-5">
-            <div className="space-y-1.5">
-              <h2 className="font-heading text-sm font-semibold text-foreground">
-                Skills &amp; Career Interests
-              </h2>
-              <p className="text-xs text-muted-foreground">
-                Select your existing strengths and the domains you want to
-                explore.
-              </p>
+          <section className="rounded-2xl border border-border/80 bg-card p-6 sm:p-7 space-y-6">
+            <div className="flex items-start gap-3">
+              <div className="h-8 w-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5">
+                <Layers className="h-4 w-4" />
+              </div>
+              <div className="space-y-1.5">
+                <h2 className="font-heading text-base font-medium text-foreground">
+                  Skills &amp; Career Interests
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  Select your existing strengths and the domains you want to
+                  explore.
+                </p>
+              </div>
             </div>
 
             <div className="space-y-4">
@@ -562,17 +557,20 @@ export default function CareerAssessmentWizard({
             </div>
           </section>
 
-          <Separator className="bg-border/60" />
-
           {/* Group 3: Target & Commitment */}
-          <section className="space-y-5">
-            <div className="space-y-1.5">
-              <h2 className="font-heading text-sm font-semibold text-foreground">
-                Target Role &amp; Commitment
-              </h2>
-              <p className="text-xs text-muted-foreground">
-                Define your destination role and weekly study pace.
-              </p>
+          <section className="rounded-2xl border border-border/80 bg-card p-6 sm:p-7 space-y-6">
+            <div className="flex items-start gap-3">
+              <div className="h-8 w-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5">
+                <Target className="h-4 w-4" />
+              </div>
+              <div className="space-y-1.5">
+                <h2 className="font-heading text-base font-medium text-foreground">
+                  Target Role &amp; Commitment
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  Define your destination role and weekly study pace.
+                </p>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -607,32 +605,48 @@ export default function CareerAssessmentWizard({
 
       {/* Step 2: Learning Preferences */}
       {step === 2 && (
-        <section className="space-y-5 max-w-2xl">
-          <IconSelectField
-            label="Preferred Learning Format"
-            required={false}
-            icon={Layers}
-            value={formState.learningStyle}
-            placeholder="Select learning style"
-            options={LEARNING_STYLE_OPTIONS}
-            onChange={(v) => updateField("learningStyle", v)}
-          />
+        <section className="rounded-2xl border border-border/80 bg-card p-6 sm:p-7 space-y-6">
+          <div className="flex items-start gap-3">
+            <div className="h-8 w-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5">
+              <BookOpen className="h-4 w-4" />
+            </div>
+            <div className="space-y-1.5">
+              <h2 className="font-heading text-base font-medium text-foreground">
+                Learning Preferences
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                Customize how you prefer to learn and share any specific goals.
+              </p>
+            </div>
+          </div>
 
-          <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-foreground">
-              Specific Career Goals or Challenges (Optional)
-            </Label>
-            <Textarea
-              rows={4}
-              placeholder="E.g., I want to transition into AI Product Management with real portfolio case studies and mock interview prep..."
-              value={formState.careerGoalNote}
-              onChange={(e) => updateField("careerGoalNote", e.target.value)}
-              className="rounded-lg border-input bg-background shadow-2xs text-sm resize-none"
+          <div className="space-y-5 max-w-2xl">
+            <IconSelectField
+              label="Preferred Learning Format"
+              required={false}
+              icon={Layers}
+              value={formState.learningStyle}
+              placeholder="Select learning style"
+              options={LEARNING_STYLE_OPTIONS}
+              onChange={(v) => updateField("learningStyle", v)}
             />
-            <p className="text-[11px] text-muted-foreground">
-              Any context here helps your AI Career Coach tailor project
-              recommendations.
-            </p>
+
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-foreground">
+                Specific Career Goals or Challenges (Optional)
+              </Label>
+              <Textarea
+                rows={4}
+                placeholder="E.g., I want to transition into AI Product Management with real portfolio case studies and mock interview prep..."
+                value={formState.careerGoalNote}
+                onChange={(e) => updateField("careerGoalNote", e.target.value)}
+                className="rounded-xl border-border/80 bg-background shadow-2xs text-sm resize-none"
+              />
+              <p className="text-[11px] text-muted-foreground">
+                Any context here helps your AI Career Coach tailor project
+                recommendations.
+              </p>
+            </div>
           </div>
         </section>
       )}
@@ -725,9 +739,9 @@ export default function CareerAssessmentWizard({
               return (
                 <div
                   key={item.label}
-                  className="rounded-xl border border-border/70 bg-muted/20 p-4 flex items-start gap-3"
+                  className="rounded-xl border border-border/80 bg-background p-4 flex items-start gap-3"
                 >
-                  <div className="h-8 w-8 rounded-lg bg-background border border-border/70 text-primary flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="h-8 w-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5">
                     <ItemIcon className="h-4 w-4" />
                   </div>
                   <div className="min-w-0 space-y-1">
