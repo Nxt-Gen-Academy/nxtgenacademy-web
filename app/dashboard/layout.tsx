@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, Loader2, MapPin } from "lucide-react";
-import { toast } from "sonner";
+import { Loader2 } from "lucide-react";
 
 import { signOutAll, useAuthSession } from "@/lib/use-auth-session";
 import {
@@ -14,7 +13,6 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import {
   SidebarInset,
@@ -112,20 +110,6 @@ export default function DashboardLayout({
                   {firstName}
                 </strong>
               </span>
-              <div className="hidden sm:flex items-center gap-1.5 text-xs text-muted-foreground px-2.5 py-1 rounded-full bg-muted/50 border border-border/60">
-                <MapPin className="h-3 w-3 text-primary" />
-                <span>India Cohort</span>
-              </div>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={() => toast.info("No unread notifications.")}
-                aria-label="Notifications"
-                className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground cursor-pointer"
-              >
-                <Bell className="h-4 w-4" />
-              </Button>
             </div>
           </header>
 

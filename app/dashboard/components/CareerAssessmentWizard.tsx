@@ -14,8 +14,8 @@ import {
   GraduationCap,
   Heart,
   Layers,
+  Loader2,
   Pencil,
-  Sparkles,
   Target,
   X,
 } from "lucide-react";
@@ -842,10 +842,19 @@ export default function CareerAssessmentWizard({
               type="button"
               disabled={isSubmitting}
               onClick={handleGenerate}
-              className="rounded-lg h-10 px-5 bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-semibold cursor-pointer"
+              className="rounded-lg h-10 px-5 bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-medium cursor-pointer"
             >
-              <Sparkles className="h-4 w-4 mr-1.5" />
-              {isSubmitting ? "Generating..." : "Generate Career Roadmap"}
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Generating...
+                </>
+              ) : (
+                <>
+                  Generate Career Roadmap
+                  <ArrowRight className="h-4 w-4 ml-1.5" />
+                </>
+              )}
             </Button>
           )}
         </div>
