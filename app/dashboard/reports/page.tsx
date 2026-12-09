@@ -5,12 +5,23 @@ import Link from "next/link";
 import {
   BarChart3,
   Clock,
+  Loader2,
   Plus,
   Sparkles,
+  Trash2,
 } from "lucide-react";
+import { toast } from "sonner";
 import type { CareerReport } from "@/lib/ai/report-schema";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import CareerReportView from "../components/CareerReportView";
@@ -60,6 +71,8 @@ export default function CareerReportsPage() {
   const [reports, setReports] = useState<SavedReportItem[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     fetch("/api/career-reports")
@@ -78,6 +91,34 @@ export default function CareerReportsPage() {
   const activeReport =
     reports.find((item) => item.id === selectedId) ?? reports[0];
 
+  const handleDeleteAssessment = async () => {
+    if (!activeReport) return;
+    setIsDeleting(true);
+    try {
+      const res = await fetch(`/api/career-reports/${activeReport.id}`, {
+        method: "DELETE",
+      });
+      const json = (await res.json()) as { error?: string };
+      if (!res.ok) {
+        throw new Error(json.error || "Failed to delete career assessment.");
+      }
+
+      const remaining = reports.filter((item) => item.id !== activeReport.id);
+      setReports(remaining);
+      setSelectedId(remaining[0]?.id ?? null);
+      setDeleteDialogOpen(false);
+      toast.success("Career assessment deleted.");
+    } catch (err) {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : "Unable to delete career assessment."
+      );
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   return (
     <div className="w-full px-1 sm:px-3 lg:px-6 py-2 space-y-10">
       {/* Unified Top Header */}
@@ -92,13 +133,26 @@ export default function CareerReportsPage() {
           </p>
         </div>
 
-        <Link
-          href="/dashboard"
-          className={cn(buttonVariants(), "rounded-xl shrink-0 gap-1.5")}
-        >
-          <Plus className="h-4 w-4" />
-          New Assessment
-        </Link>
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          {activeReport && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setDeleteDialogOpen(true)}
+              className="rounded-xl gap-1.5 text-muted-foreground hover:text-destructive hover:border-destructive/50 cursor-pointer"
+            >
+              <Trash2 className="h-4 w-4" />
+              Delete Assessment
+            </Button>
+          )}
+          <Link
+            href="/dashboard"
+            className={cn(buttonVariants(), "rounded-xl gap-1.5")}
+          >
+            <Plus className="h-4 w-4" />
+            New Assessment
+          </Link>
+        </div>
       </div>
 
       {loading ? (
@@ -190,6 +244,61 @@ export default function CareerReportsPage() {
           </Link>
         </div>
       )}
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog
+        open={deleteDialogOpen}
+        onOpenChange={(open) => {
+          if (!isDeleting) setDeleteDialogOpen(open);
+        }}
+      >
+        <DialogContent className="sm:max-w-md rounded-2xl">
+          <DialogHeader>
+            <DialogTitle className="font-heading font-medium">
+              Delete Career Assessment?
+            </DialogTitle>
+            <DialogDescription className="text-sm leading-relaxed">
+              This will permanently delete your{" "}
+              <span className="font-medium text-foreground">
+                {activeReport?.assessment?.targetRole || "Career Assessment"}
+              </span>{" "}
+              submission and its generated career report. This action cannot be
+              undone.
+            </DialogDescription>
+          </DialogHeader>
+
+          <DialogFooter className="gap-2 sm:gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isDeleting}
+              onClick={() => setDeleteDialogOpen(false)}
+              className="rounded-xl cursor-pointer"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={isDeleting}
+              onClick={handleDeleteAssessment}
+              className="rounded-xl gap-1.5 cursor-pointer"
+            >
+              {isDeleting ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Deleting...
+                </>
+              ) : (
+                <>
+                  <Trash2 className="h-4 w-4" />
+                  Delete Assessment
+                </>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
