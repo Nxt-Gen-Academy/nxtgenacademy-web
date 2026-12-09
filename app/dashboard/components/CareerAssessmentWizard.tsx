@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useAuthSession } from "@/lib/use-auth-session";
 import {
   ArrowLeft,
   ArrowRight,
+  BookOpen,
   Briefcase,
   Building2,
   Calendar,
@@ -13,7 +14,7 @@ import {
   GraduationCap,
   Heart,
   Layers,
-  Save,
+  Pencil,
   Sparkles,
   Target,
   X,
@@ -46,8 +47,6 @@ import {
   TIMELINE_OPTIONS,
   type AssessmentState,
 } from "../data";
-
-const STORAGE_KEY = "nxtgen_career_assessment_v1";
 
 const STEPS = [
   { number: 1, title: "Your Background" },
@@ -245,18 +244,6 @@ export default function CareerAssessmentWizard({
   const [formState, setFormState] =
     useState<AssessmentState>(DEFAULT_ASSESSMENT);
 
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved) as Partial<AssessmentState>;
-        setFormState((prev) => ({ ...prev, ...parsed }));
-      }
-    } catch {
-      // Ignore storage read errors (e.g., Safari Private Browsing)
-    }
-  }, []);
-
   const progress = step === 1 ? 33 : step === 2 ? 67 : 100;
 
   const updateField = <K extends keyof AssessmentState>(
@@ -296,15 +283,6 @@ export default function CareerAssessmentWizard({
   const handleNextStep = () => {
     if (step === 1 && !validateStepOne()) return;
     setStep((s) => (s < 3 ? ((s + 1) as 2 | 3) : s));
-  };
-
-  const handleSaveProgress = () => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(formState));
-      toast.success("Progress saved!");
-    } catch {
-      toast.error("Unable to save progress in this browser session.");
-    }
   };
 
   const handleGenerate = async () => {
@@ -353,10 +331,6 @@ export default function CareerAssessmentWizard({
         return;
       }
 
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(persistedState));
-      } catch {}
-
       toast.success(
         `Personalized ${formState.targetCareer} roadmap generated!`
       );
@@ -370,38 +344,23 @@ export default function CareerAssessmentWizard({
 
   return (
     <div className="space-y-8">
-      {/* Page Title + Top Action / Progress Header */}
+      {/* Page Title + Progress Header */}
       <div className="space-y-5 pb-6 border-b border-border/70">
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-          <div className="space-y-1">
-            <h1 className="font-heading text-2xl sm:text-[1.75rem] font-semibold tracking-tight text-foreground">
-              {step === 1
-                ? "Tell us about your career goals"
-                : step === 2
-                ? "Customize your learning preferences"
-                : "Review & Generate Roadmap"}
-            </h1>
-            <p className="text-sm text-muted-foreground max-w-2xl">
-              {step === 1
-                ? "Share your education, current role, and aspirations so our AI Career Coach can build your roadmap."
-                : step === 2
-                ? "Choose how you prefer to learn and add any specific career goals."
-                : "Confirm your details below to generate your personalized NxtGen Career Report."}
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2.5 shrink-0">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleSaveProgress}
-              className="rounded-lg h-9 px-3.5 text-xs font-medium cursor-pointer"
-            >
-              <Save className="h-3.5 w-3.5 mr-1.5" />
-              Save Progress
-            </Button>
-          </div>
+        <div className="space-y-2">
+          <h1 className="font-heading text-2xl sm:text-[1.75rem] font-semibold tracking-tight text-foreground">
+            {step === 1
+              ? "Tell us about your career goals"
+              : step === 2
+              ? "Customize your learning preferences"
+              : "Review & Generate Roadmap"}
+          </h1>
+          <p className="text-sm text-muted-foreground max-w-2xl">
+            {step === 1
+              ? "Share your education, current role, and aspirations so our AI Career Coach can build your roadmap."
+              : step === 2
+              ? "Choose how you prefer to learn and add any specific career goals."
+              : "Confirm your details below to generate your personalized NxtGen Career Report."}
+          </p>
         </div>
 
         {/* Clean Stepper + Progress Strip */}
@@ -469,8 +428,8 @@ export default function CareerAssessmentWizard({
       {step === 1 && (
         <div className="space-y-8">
           {/* Group 1: Academic & Role Background */}
-          <section className="space-y-4">
-            <div>
+          <section className="space-y-5">
+            <div className="space-y-1.5">
               <h2 className="font-heading text-sm font-semibold text-foreground">
                 Academic &amp; Role Background
               </h2>
@@ -555,8 +514,8 @@ export default function CareerAssessmentWizard({
           <Separator className="bg-border/60" />
 
           {/* Group 2: Skills & Interests */}
-          <section className="space-y-4">
-            <div>
+          <section className="space-y-5">
+            <div className="space-y-1.5">
               <h2 className="font-heading text-sm font-semibold text-foreground">
                 Skills &amp; Career Interests
               </h2>
@@ -606,8 +565,8 @@ export default function CareerAssessmentWizard({
           <Separator className="bg-border/60" />
 
           {/* Group 3: Target & Commitment */}
-          <section className="space-y-4">
-            <div>
+          <section className="space-y-5">
+            <div className="space-y-1.5">
               <h2 className="font-heading text-sm font-semibold text-foreground">
                 Target Role &amp; Commitment
               </h2>
@@ -680,59 +639,160 @@ export default function CareerAssessmentWizard({
 
       {/* Step 3: Review & Generate */}
       {step === 3 && (
-        <div className="rounded-xl border border-border bg-muted/20 p-6 grid grid-cols-1 sm:grid-cols-2 gap-5 text-sm">
-          <div>
-            <div className="text-xs text-muted-foreground">Education</div>
-            <div className="font-medium text-foreground mt-0.5">
-              {formState.education}
+        <div className="rounded-2xl border border-border/80 bg-card p-6 sm:p-7 space-y-6">
+          {/* Header */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-border/60">
+            <div className="space-y-1">
+              <h2 className="font-heading text-base font-medium text-foreground">
+                Assessment Summary
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                Verify your details before generating your personalized AI
+                Career Report.
+              </p>
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setStep(1)}
+              className="rounded-lg text-xs text-muted-foreground hover:text-foreground gap-1.5 cursor-pointer"
+            >
+              <Pencil className="h-3.5 w-3.5" />
+              Edit Details
+            </Button>
+          </div>
+
+          {/* Target Goal Highlight */}
+          <div className="rounded-xl border border-primary/20 bg-primary/[0.04] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="h-10 w-10 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shrink-0">
+                <Target className="h-5 w-5" />
+              </div>
+              <div className="min-w-0 space-y-0.5">
+                <div className="text-xs text-muted-foreground">
+                  Target Career
+                </div>
+                <div className="font-heading text-base font-medium text-primary truncate">
+                  {formState.targetCareer}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge
+                variant="secondary"
+                className="rounded-full text-xs font-normal gap-1.5 px-3 py-1 bg-background border border-border/70"
+              >
+                <Clock className="h-3 w-3 text-primary" />
+                {formState.learningHours}
+              </Badge>
+              <Badge
+                variant="secondary"
+                className="rounded-full text-xs font-normal gap-1.5 px-3 py-1 bg-background border border-border/70"
+              >
+                <Calendar className="h-3 w-3 text-primary" />
+                {formState.timeline}
+              </Badge>
             </div>
           </div>
-          <div>
-            <div className="text-xs text-muted-foreground">Current Role</div>
-            <div className="font-medium text-foreground mt-0.5">
-              {formState.currentRole}
+
+          {/* Background Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {[
+              {
+                icon: GraduationCap,
+                label: "Education",
+                value: formState.education,
+              },
+              {
+                icon: Briefcase,
+                label: "Current Role",
+                value: formState.currentRole,
+              },
+              {
+                icon: Building2,
+                label: "Industry",
+                value: resolvedIndustry,
+              },
+              {
+                icon: BookOpen,
+                label: "Preferred Format",
+                value: formState.learningStyle,
+              },
+            ].map((item) => {
+              const ItemIcon = item.icon;
+              return (
+                <div
+                  key={item.label}
+                  className="rounded-xl border border-border/70 bg-muted/20 p-4 flex items-start gap-3"
+                >
+                  <div className="h-8 w-8 rounded-lg bg-background border border-border/70 text-primary flex items-center justify-center shrink-0 mt-0.5">
+                    <ItemIcon className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0 space-y-1">
+                    <div className="text-xs text-muted-foreground">
+                      {item.label}
+                    </div>
+                    <div className="text-sm font-medium text-foreground leading-snug">
+                      {item.value}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Skills & Interests */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2 border-t border-border/60">
+            <div className="space-y-2.5">
+              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Layers className="h-3.5 w-3.5 text-primary" />
+                <span>Selected Skills ({formState.skills.length})</span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {formState.skills.map((s) => (
+                  <Badge
+                    key={s}
+                    variant="secondary"
+                    className="rounded-md font-normal text-xs"
+                  >
+                    {s}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-2.5">
+              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Heart className="h-3.5 w-3.5 text-primary" />
+                <span>Career Interests ({formState.interests.length})</span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {formState.interests.map((interest) => (
+                  <Badge
+                    key={interest}
+                    variant="outline"
+                    className="rounded-md font-normal text-xs bg-background"
+                  >
+                    {interest}
+                  </Badge>
+                ))}
+              </div>
             </div>
           </div>
-          <div>
-            <div className="text-xs text-muted-foreground">Industry</div>
-            <div className="font-medium text-foreground mt-0.5">
-              {resolvedIndustry}
+
+          {/* Optional Career Goal Note */}
+          {formState.careerGoalNote.trim() && (
+            <div className="rounded-xl border border-border/70 bg-muted/20 p-4 space-y-1.5">
+              <div className="text-xs text-muted-foreground">
+                Additional Goal Context
+              </div>
+              <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">
+                {formState.careerGoalNote}
+              </p>
             </div>
-          </div>
-          <div>
-            <div className="text-xs text-muted-foreground">Target Career</div>
-            <div className="font-semibold text-primary mt-0.5">
-              {formState.targetCareer}
-            </div>
-          </div>
-          <div>
-            <div className="text-xs text-muted-foreground">
-              Weekly Commitment &amp; Timeline
-            </div>
-            <div className="font-medium text-foreground mt-0.5">
-              {formState.learningHours} • {formState.timeline}
-            </div>
-          </div>
-          <div>
-            <div className="text-xs text-muted-foreground">
-              Preferred Format
-            </div>
-            <div className="font-medium text-foreground mt-0.5">
-              {formState.learningStyle}
-            </div>
-          </div>
-          <div className="sm:col-span-2">
-            <div className="text-xs text-muted-foreground mb-1.5">
-              Selected Skills
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {formState.skills.map((s) => (
-                <Badge key={s} variant="secondary" className="rounded-md">
-                  {s}
-                </Badge>
-              ))}
-            </div>
-          </div>
+          )}
         </div>
       )}
 

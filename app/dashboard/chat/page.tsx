@@ -7,13 +7,13 @@ import CoachSidebarCard from "../components/CoachSidebarCard";
 
 export default function CareerChatPage() {
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 lg:gap-10 items-start">
-      <div className="xl:col-span-8 space-y-6">
-        <div className="flex items-center gap-3 pb-5 border-b border-border/70">
+    <div className="grid grid-cols-1 xl:grid-cols-12 gap-10 lg:gap-12 items-start">
+      <div className="xl:col-span-8 space-y-8">
+        <div className="flex items-center gap-4 pb-7 border-b border-border/70">
           <div className="h-10 w-10 rounded-xl bg-accent text-primary flex items-center justify-center shrink-0">
             <MessageSquare className="h-5 w-5" />
           </div>
-          <div>
+          <div className="space-y-2">
             <h1 className="font-heading text-2xl font-medium text-foreground">
               AI Career Chat
             </h1>

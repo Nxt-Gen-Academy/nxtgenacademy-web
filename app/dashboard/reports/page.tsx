@@ -123,7 +123,7 @@ export default function CareerReportsPage() {
     <div className="w-full px-1 sm:px-3 lg:px-6 py-2 space-y-10">
       {/* Unified Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pb-8 border-b border-border/70">
-        <div className="space-y-1">
+        <div className="space-y-2">
           <h1 className="font-heading text-2xl sm:text-3xl font-medium tracking-tight text-foreground">
             My Career Reports
           </h1>
@@ -158,7 +158,7 @@ export default function CareerReportsPage() {
       {loading ? (
         <ReportsLoadingSkeleton />
       ) : activeReport ? (
-        <div className="space-y-6">
+        <div className="space-y-8">
           {/* Saved Reports Switcher */}
           {reports.length > 1 && (
             <div className="space-y-2.5">
@@ -225,7 +225,7 @@ export default function CareerReportsPage() {
           <div className="h-12 w-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto">
             <BarChart3 className="h-6 w-6" />
           </div>
-          <div className="space-y-1.5 max-w-md mx-auto">
+          <div className="space-y-2.5 max-w-md mx-auto">
             <h2 className="font-heading text-lg font-medium text-foreground">
               No career reports yet
             </h2>

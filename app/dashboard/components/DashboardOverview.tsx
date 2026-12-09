@@ -138,11 +138,11 @@ export default function DashboardOverview({
   const MATCH_ICONS = [BarChart3, Layers, Target];
 
   return (
-    <div className="w-full space-y-6">
+    <div className="w-full space-y-10">
       {/* Top Row: Hero Banner (8 cols) + Career Readiness Score (4 cols) */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-stretch">
         {/* Hero Banner */}
-        <section className="xl:col-span-8 relative overflow-hidden rounded-2xl bg-primary text-primary-foreground p-6 sm:p-8 flex flex-col justify-between min-h-[248px] shadow-sm">
+        <section className="xl:col-span-8 relative overflow-hidden rounded-2xl bg-primary text-primary-foreground p-7 sm:p-9 flex flex-col justify-between min-h-[248px] shadow-sm">
           {/* Subtle Ambient Glow & Dot Pattern */}
           <div
             aria-hidden="true"
@@ -210,7 +210,7 @@ export default function DashboardOverview({
         </section>
 
         {/* Career Readiness Score Card */}
-        <section className="xl:col-span-4 rounded-2xl border border-border/80 bg-card p-6 flex flex-col justify-between gap-4">
+        <section className="xl:col-span-4 rounded-2xl border border-border/80 bg-card p-7 flex flex-col justify-between gap-5">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-heading text-base font-medium text-foreground">
               Career Readiness Score
@@ -274,13 +274,13 @@ export default function DashboardOverview({
       </div>
 
       {/* Middle Row: Recommended Career Paths */}
-      <section className="rounded-2xl border border-border/80 bg-card p-6 space-y-5">
+      <section className="rounded-2xl border border-border/80 bg-card p-7 sm:p-8 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-heading text-lg font-medium text-foreground">
               Recommended Career Paths for You
             </h2>
-            <p className="text-xs text-muted-foreground mt-0.5">
+            <p className="text-xs text-muted-foreground mt-2">
               Based on your background, skills, and career goals.
             </p>
           </div>
@@ -296,14 +296,14 @@ export default function DashboardOverview({
         </div>
 
         {careerMatches.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {careerMatches.map((match, idx) => {
               const Icon = MATCH_ICONS[idx % MATCH_ICONS.length];
               return (
                 <div
                   key={match.role}
                   className={cn(
-                    "rounded-xl border p-4 space-y-3 flex flex-col justify-between transition-colors",
+                    "rounded-xl border p-5 space-y-4 flex flex-col justify-between transition-colors",
                     idx === 0
                       ? "border-primary/40 bg-primary/[0.02]"
                       : "border-border/80 bg-background hover:border-primary/30"
@@ -363,15 +363,15 @@ export default function DashboardOverview({
       </section>
 
       {/* Bottom Row: Skill Gap Analysis (6 cols) + Career Roadmap (6 cols) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
         {/* Skill Gap Analysis */}
-        <section className="lg:col-span-6 rounded-2xl border border-border/80 bg-card p-6 space-y-5">
+        <section className="lg:col-span-6 rounded-2xl border border-border/80 bg-card p-7 sm:p-8 space-y-6">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="font-heading text-lg font-medium text-foreground">
                 Skill Gap Analysis
               </h2>
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <p className="text-xs text-muted-foreground mt-2">
                 {latestReport?.assessment?.targetRole
                   ? `Your current readiness vs. target role requirements (${latestReport.assessment.targetRole})`
                   : "Complete your assessment to benchmark your current skills"}
@@ -381,11 +381,11 @@ export default function DashboardOverview({
           </div>
 
           {skillGaps.length > 0 ? (
-            <div className="space-y-3">
+            <div className="space-y-4">
               {skillGaps.map((gap) => (
                 <div
                   key={gap.skill}
-                  className="rounded-xl border border-border/80 bg-background p-3.5 space-y-1.5"
+                  className="rounded-xl border border-border/80 bg-background p-4 space-y-2"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-medium text-xs sm:text-sm text-foreground">
@@ -421,13 +421,13 @@ export default function DashboardOverview({
         </section>
 
         {/* Your Career Roadmap */}
-        <section className="lg:col-span-6 rounded-2xl border border-border/80 bg-card p-6 flex flex-col justify-between space-y-5">
+        <section className="lg:col-span-6 rounded-2xl border border-border/80 bg-card p-7 sm:p-8 flex flex-col justify-between space-y-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="font-heading text-lg font-medium text-foreground">
                 Your Career Roadmap
               </h2>
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <p className="text-xs text-muted-foreground mt-2">
                 A personalized phased plan to move towards your target role.
               </p>
             </div>
