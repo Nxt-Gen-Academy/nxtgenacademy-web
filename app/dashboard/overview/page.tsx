@@ -2,25 +2,33 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import DashboardOverview from "../components/DashboardOverview";
-import type { AssessmentState } from "../data";
+import { useAuthSession } from "@/lib/use-auth-session";
+import DashboardOverview, {
+  type DashboardReportSummary,
+} from "../components/DashboardOverview";
 
 export default function DashboardOverviewPage() {
   const router = useRouter();
-  const [savedAssessment, setSavedAssessment] =
-    useState<AssessmentState | null>(null);
+  const { data: session } = useAuthSession();
+  const [latestReport, setLatestReport] =
+    useState<DashboardReportSummary | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem("nxtgen_career_assessment_v1");
-      if (saved) setSavedAssessment(JSON.parse(saved) as AssessmentState);
-    } catch {}
+    fetch("/api/career-reports")
+      .then((res) => (res.ok ? res.json() : { reports: [] }))
+      .then((data: { reports?: DashboardReportSummary[] }) => {
+        setLatestReport(data.reports?.[0] ?? null);
+      })
+      .catch(() => setLatestReport(null))
+      .finally(() => setLoading(false));
   }, []);
 
   return (
     <DashboardOverview
-      savedAssessment={savedAssessment}
-      searchQuery=""
+      latestReport={latestReport}
+      loading={loading}
+      userName={session?.user?.name}
       onStartAssessment={() => router.push("/dashboard")}
     />
   );

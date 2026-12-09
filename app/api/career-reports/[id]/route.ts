@@ -43,3 +43,57 @@ export async function GET(
     );
   }
 }
+
+export async function DELETE(
+  _req: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  const user = await getAuthenticatedUser();
+  if (!user) {
+    return NextResponse.json(
+      { error: "Authentication required." },
+      { status: 401 }
+    );
+  }
+
+  const { id } = await context.params;
+
+  try {
+    const existing = await prisma.careerReport.findFirst({
+      where: {
+        id,
+        userId: user.id,
+      },
+      select: {
+        id: true,
+        assessmentId: true,
+      },
+    });
+
+    if (!existing) {
+      return NextResponse.json(
+        { error: "Career assessment not found." },
+        { status: 404 }
+      );
+    }
+
+    await prisma.careerAssessment.deleteMany({
+      where: {
+        id: existing.assessmentId,
+        userId: user.id,
+      },
+    });
+
+    return NextResponse.json({
+      success: true,
+      deletedReportId: existing.id,
+      deletedAssessmentId: existing.assessmentId,
+    });
+  } catch (err) {
+    console.error("[Career Assessment Delete] Error:", err);
+    return NextResponse.json(
+      { error: "Failed to delete career assessment." },
+      { status: 500 }
+    );
+  }
+}

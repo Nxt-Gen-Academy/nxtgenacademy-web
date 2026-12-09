@@ -1,377 +1,516 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
 import {
-  BookOpen,
+  ArrowRight,
+  BarChart3,
+  BrainCircuit,
   CheckCircle2,
-  Clock,
-  Mail,
-  Plus,
-  Search,
+  Compass,
+  Layers,
   Sparkles,
-  TrendingUp,
+  Target,
 } from "lucide-react";
-import { toast } from "sonner";
-
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import type { CareerReport } from "@/lib/ai/report-schema";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Progress } from "@/components/ui/progress";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import {
-  MENTORS_LIST,
-  MODULE_TRACKER_ITEMS,
-  WEEKLY_STUDY_DATA,
-  type AssessmentState,
-} from "../data";
+
+export interface DashboardReportSummary {
+  id: string;
+  readinessScore: number;
+  summary: string;
+  reportData: CareerReport;
+  createdAt: string;
+  assessment: {
+    targetRole: string;
+    currentRole: string;
+    industry: string;
+    education?: string;
+    targetTimelineMonths?: number;
+    preferredLearningHoursPerWeek?: number;
+  };
+}
 
 interface DashboardOverviewProps {
-  savedAssessment: AssessmentState | null;
-  searchQuery: string;
+  latestReport: DashboardReportSummary | null;
+  loading: boolean;
+  userName?: string;
   onStartAssessment: () => void;
 }
 
-export default function DashboardOverview({
-  savedAssessment,
-  searchQuery,
-  onStartAssessment,
-}: DashboardOverviewProps) {
-  const [timeframe, setTimeframe] = useState("Weekdays");
-  const [tableFilter, setTableFilter] = useState("All");
-  const [localSearch, setLocalSearch] = useState("");
+function getReadinessCopy(score: number) {
+  if (score >= 80) {
+    return {
+      headline: "You are transition ready!",
+      badge: "Transition Ready",
+      badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    };
+  }
+  if (score >= 60) {
+    return {
+      headline: "You are on the right path!",
+      badge: "Strong Foundation",
+      badgeClass: "bg-primary/10 text-primary border-primary/20",
+    };
+  }
+  return {
+    headline: "Great momentum ahead!",
+    badge: "Building Momentum",
+    badgeClass: "bg-amber-50 text-amber-700 border-amber-200",
+  };
+}
 
-  const activeQuery = (localSearch || searchQuery).trim().toLowerCase();
-  const filteredModules = MODULE_TRACKER_ITEMS.filter((item) => {
-    const matchesSearch =
-      !activeQuery ||
-      item.name.toLowerCase().includes(activeQuery) ||
-      item.track.toLowerCase().includes(activeQuery) ||
-      item.mentor.toLowerCase().includes(activeQuery);
-    const matchesStatus =
-      tableFilter === "All" || item.status === tableFilter;
-    return matchesSearch && matchesStatus;
-  });
-
-  const maxHours = 3.6;
+function DashboardReadinessRing({ score }: { score: number }) {
+  const clamped = Math.max(0, Math.min(100, score));
+  const radius = 42;
+  const circumference = 2 * Math.PI * radius;
+  const offset = circumference - (clamped / 100) * circumference;
 
   return (
-    <div className="space-y-6">
-      {/* ── Top 3 Compact KPI Cards ── */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card className="rounded-2xl border border-border bg-accent/45 shadow-2xs py-0">
-          <CardContent className="p-4 flex items-center gap-3.5">
-            <div className="h-10 w-10 rounded-full bg-card border border-border flex items-center justify-center text-primary shrink-0">
-              <BookOpen className="h-4 w-4" />
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground">Live sessions attended</p>
-              <p className="font-heading text-xl font-semibold text-foreground tracking-tight">
-                6/7 <span className="text-xs font-normal text-muted-foreground">sessions</span>
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="rounded-2xl border border-border bg-card shadow-2xs py-0">
-          <CardContent className="p-4 flex items-center gap-3.5">
-            <div className="h-10 w-10 rounded-full bg-muted border border-border flex items-center justify-center text-primary shrink-0">
-              <TrendingUp className="h-4 w-4" />
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground">Career readiness score</p>
-              <p className="font-heading text-xl font-semibold text-foreground tracking-tight">
-                {savedAssessment ? "84/100" : "76/100"}{" "}
-                <span className="text-xs font-normal text-muted-foreground">points</span>
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="rounded-2xl border border-border bg-card shadow-2xs py-0">
-          <CardContent className="p-4 flex items-center gap-3.5">
-            <div className="h-10 w-10 rounded-full bg-muted border border-border flex items-center justify-center text-primary shrink-0">
-              <Sparkles className="h-4 w-4" />
-            </div>
-            <div className="min-w-0">
-              <p className="text-xs text-muted-foreground">Target career track</p>
-              <p className="font-heading text-base sm:text-lg font-semibold text-primary truncate">
-                {savedAssessment?.targetCareer || "AI Product Manager"}
-              </p>
-            </div>
-          </CardContent>
-        </Card>
+    <div className="relative h-28 w-28 shrink-0 flex items-center justify-center">
+      <svg className="h-28 w-28 -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
+        <circle
+          cx="50"
+          cy="50"
+          r={radius}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="8"
+          className="text-muted/60"
+        />
+        <circle
+          cx="50"
+          cy="50"
+          r={radius}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="8"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+          className="text-primary transition-all duration-500"
+        />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <span className="font-heading text-2xl font-semibold text-foreground leading-none">
+          {clamped}%
+        </span>
+        <span className="text-[11px] font-medium text-muted-foreground mt-1">
+          Ready
+        </span>
       </div>
+    </div>
+  );
+}
 
-      {/* ── Middle Row: Weekly Activity Chart + Mentors Card ── */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-        {/* Weekly Learning Activity */}
-        <Card className="xl:col-span-8 rounded-2xl border border-border bg-card shadow-2xs py-0">
-          <CardHeader className="px-6 pt-5 pb-2 flex flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <CardTitle className="font-heading text-base font-medium text-foreground">
-                Learning activity
-              </CardTitle>
-              <Select value={timeframe} onValueChange={(v) => v && setTimeframe(v)}>
-                <SelectTrigger className="h-8 w-auto min-w-[105px] rounded-lg border-border text-xs">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="rounded-xl">
-                  <SelectItem value="Weekdays">This week</SelectItem>
-                  <SelectItem value="LastWeek">Last week</SelectItem>
-                </SelectContent>
-              </Select>
+export default function DashboardOverview({
+  latestReport,
+  loading,
+  userName,
+  onStartAssessment,
+}: DashboardOverviewProps) {
+  if (loading) {
+    return (
+      <div className="w-full space-y-6">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+          <Skeleton className="xl:col-span-8 h-60 rounded-2xl" />
+          <Skeleton className="xl:col-span-4 h-60 rounded-2xl" />
+        </div>
+        <Skeleton className="h-56 w-full rounded-2xl" />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <Skeleton className="lg:col-span-6 h-64 rounded-2xl" />
+          <Skeleton className="lg:col-span-6 h-64 rounded-2xl" />
+        </div>
+      </div>
+    );
+  }
+
+  const report = latestReport?.reportData;
+  const readinessScore = latestReport?.readinessScore ?? 0;
+  const readinessMeta = getReadinessCopy(readinessScore);
+  const careerMatches = report?.careerMatches.slice(0, 3) ?? [];
+  const skillGaps = report?.skillGaps.slice(0, 4) ?? [];
+  const roadmapPhases = report?.roadmap.slice(0, 3) ?? [];
+  const firstName = userName?.trim().split(" ")[0];
+
+  const MATCH_ICONS = [BarChart3, Layers, Target];
+
+  return (
+    <div className="w-full space-y-6">
+      {/* Top Row: Hero Banner (8 cols) + Career Readiness Score (4 cols) */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
+        {/* Hero Banner */}
+        <section className="xl:col-span-8 relative overflow-hidden rounded-2xl bg-primary text-primary-foreground p-6 sm:p-8 flex flex-col justify-between min-h-[248px] shadow-sm">
+          {/* Subtle Ambient Glow & Dot Pattern */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-12 -top-16 h-72 w-72 rounded-full bg-[#38bdf8]/25 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-10 -bottom-16 h-56 w-56 rounded-full bg-white/10 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-[0.07]"
+            style={{
+              backgroundImage:
+                "radial-gradient(circle at 1px 1px, white 1px, transparent 0)",
+              backgroundSize: "20px 20px",
+            }}
+          />
+
+          <div className="relative z-10 max-w-xl space-y-3.5 my-auto">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/12 border border-white/20 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-xs">
+              <BrainCircuit className="h-3.5 w-3.5 text-[#38bdf8]" />
+              <span>NxtGen AI Career Coach</span>
             </div>
 
-            <div className="text-right">
-              <span className="font-heading text-xl font-semibold text-foreground">
-                2.1
-              </span>{" "}
-              <span className="text-xs text-muted-foreground">hrs (avg)</span>
-            </div>
-          </CardHeader>
+            <h1 className="font-heading text-2xl sm:text-[28px] font-medium tracking-tight text-white leading-[1.2]">
+              Your Career. Your Potential.
+              <span className="block text-[#7dd3fc] mt-0.5">
+                Your Next Move.
+              </span>
+            </h1>
 
-          <CardContent className="px-6 pb-6 pt-4">
-            <div className="relative h-56 flex items-end justify-between gap-2 sm:gap-4 pt-6 border-b border-border/60">
-              {/* Goal dashed reference line */}
-              <div className="absolute inset-x-0 top-10 border-t border-dashed border-primary/35 pointer-events-none flex items-center">
-                <span className="-translate-y-1/2 bg-primary text-primary-foreground text-[10px] font-semibold px-2 py-0.5 rounded-full">
-                  goal 3.0 hrs
-                </span>
-              </div>
+            <p className="text-sm text-white/85 leading-relaxed max-w-md">
+              {firstName ? `${firstName}, discover` : "Discover"} your
+              strengths, identify skill gaps, and build a personalized roadmap
+              to become industry-ready.
+            </p>
 
-              {WEEKLY_STUDY_DATA.map((item) => {
-                const heightPct = Math.round((item.hours / maxHours) * 100);
-                return (
-                  <div
-                    key={item.day}
-                    className="flex-1 flex flex-col items-center gap-2 h-full justify-end"
-                  >
-                    <span
-                      className={cn(
-                        "text-[10px] font-medium px-2 py-0.5 rounded-full border whitespace-nowrap",
-                        item.peak
-                          ? "bg-primary text-primary-foreground border-primary"
-                          : "bg-background text-muted-foreground border-border"
-                      )}
-                    >
-                      {item.label}
-                    </span>
-                    <div
-                      style={{ height: `${heightPct}%` }}
-                      className={cn(
-                        "w-full max-w-[44px] rounded-t-xl transition-all",
-                        item.peak
-                          ? "bg-primary/85"
-                          : "bg-muted hover:bg-primary/25"
-                      )}
-                    />
-                  </div>
-                );
-              })}
-            </div>
+            <div className="pt-2 flex flex-wrap items-center gap-3">
+              <Button
+                type="button"
+                onClick={onStartAssessment}
+                className="rounded-xl bg-white text-primary hover:bg-white/90 font-medium gap-2 shadow-xs cursor-pointer"
+              >
+                {latestReport
+                  ? "Retake Career Assessment"
+                  : "Start Career Assessment"}
+                <ArrowRight className="h-4 w-4" />
+              </Button>
 
-            <div className="mt-2.5 flex items-center justify-between gap-2 sm:gap-4">
-              {WEEKLY_STUDY_DATA.map((item) => (
-                <div
-                  key={item.day}
+              {latestReport && (
+                <Link
+                  href="/dashboard/chat"
                   className={cn(
-                    "flex-1 text-center text-xs",
-                    item.peak
-                      ? "font-semibold text-foreground"
-                      : "text-muted-foreground"
+                    buttonVariants({ variant: "ghost" }),
+                    "rounded-xl bg-white/10 border border-white/15 text-white hover:bg-white/20 hover:text-white gap-1.5"
                   )}
                 >
-                  {item.day}
-                </div>
-              ))}
+                  <Sparkles className="h-4 w-4 text-[#7dd3fc]" />
+                  Ask AI Coach
+                </Link>
+              )}
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </section>
 
-        {/* Mentors Card */}
-        <Card className="xl:col-span-4 rounded-2xl border border-border bg-card shadow-2xs py-0">
-          <CardHeader className="px-5 pt-5 pb-3 flex flex-row items-center justify-between">
-            <CardTitle className="font-heading text-base font-medium text-foreground">
-              Your mentors
-            </CardTitle>
-            <button
-              type="button"
-              onClick={() => toast.info("All 4 cohort mentors are assigned.")}
-              className="text-xs text-muted-foreground hover:text-primary cursor-pointer"
-            >
-              See all
-            </button>
-          </CardHeader>
-
-          <CardContent className="px-5 pb-5 space-y-3.5">
-            {MENTORS_LIST.map((mentor) => (
-              <div
-                key={mentor.name}
-                className="flex items-center justify-between gap-3"
+        {/* Career Readiness Score Card */}
+        <section className="xl:col-span-4 rounded-2xl border border-border/80 bg-card p-6 flex flex-col justify-between gap-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-heading text-base font-medium text-foreground">
+              Career Readiness Score
+            </h2>
+            {latestReport && (
+              <Badge
+                variant="outline"
+                className={cn(
+                  "rounded-full text-[11px] font-medium",
+                  readinessMeta.badgeClass
+                )}
               >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <Avatar className="h-9 w-9 border border-border shrink-0">
-                    <AvatarImage src={mentor.avatar} alt={mentor.name} />
-                    <AvatarFallback className="bg-primary/10 text-primary text-xs font-semibold">
-                      {mentor.name[0]}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="min-w-0">
-                    <p className="text-xs sm:text-sm font-medium text-foreground truncate">
-                      {mentor.name}
-                    </p>
-                    <p className="text-[11px] text-muted-foreground truncate">
-                      {mentor.role}
-                    </p>
-                  </div>
-                </div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  onClick={() =>
-                    toast.success(`Message request opened for ${mentor.name}`)
-                  }
-                  aria-label={`Message ${mentor.name}`}
-                  className="h-8 w-8 rounded-lg text-muted-foreground hover:text-primary shrink-0 cursor-pointer"
-                >
-                  <Mail className="h-4 w-4" />
-                </Button>
-              </div>
-            ))}
+                {readinessMeta.badge}
+              </Badge>
+            )}
+          </div>
 
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onStartAssessment}
-              className="w-full mt-2 rounded-xl h-9 text-xs font-medium cursor-pointer"
-            >
-              <Plus className="h-3.5 w-3.5 mr-1.5" />
-              Update Career Assessment
-            </Button>
-          </CardContent>
-        </Card>
+          {latestReport && report ? (
+            <>
+              <div className="flex items-center gap-5 min-w-0">
+                <DashboardReadinessRing score={readinessScore} />
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <div className="font-heading text-sm font-medium text-foreground">
+                    {readinessMeta.headline}
+                  </div>
+                  <p className="text-xs text-muted-foreground leading-relaxed line-clamp-3">
+                    {report.scoreExplanation}
+                  </p>
+                </div>
+              </div>
+
+              <Link
+                href="/dashboard/reports"
+                className={cn(
+                  buttonVariants({ variant: "outline" }),
+                  "w-full rounded-xl justify-center gap-1.5"
+                )}
+              >
+                View Detailed Report
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </>
+          ) : (
+            <div className="space-y-4 py-2">
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Complete your Career Assessment to calculate your transition
+                readiness score and unlock personalized role recommendations.
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onStartAssessment}
+                className="w-full rounded-xl gap-1.5 cursor-pointer"
+              >
+                Complete Assessment
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </div>
+          )}
+        </section>
       </div>
 
-      {/* ── Bottom Row: Course & Milestone Tracker ── */}
-      <Card className="rounded-2xl border border-border bg-card shadow-2xs py-0">
-        <CardHeader className="px-6 py-4 border-b border-border/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <CardTitle className="font-heading text-base font-medium text-foreground">
-              Learning tracker
-            </CardTitle>
-            <Badge
-              variant="secondary"
-              className="rounded-full text-[11px] font-medium"
-            >
-              {filteredModules.length} active
-            </Badge>
+      {/* Middle Row: Recommended Career Paths */}
+      <section className="rounded-2xl border border-border/80 bg-card p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-heading text-lg font-medium text-foreground">
+              Recommended Career Paths for You
+            </h2>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Based on your background, skills, and career goals.
+            </p>
           </div>
-
-          <div className="flex items-center gap-2.5">
-            <div className="relative w-44 sm:w-52">
-              <Search className="h-3.5 w-3.5 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <Input
-                type="search"
-                value={localSearch}
-                onChange={(e) => setLocalSearch(e.target.value)}
-                placeholder="Search..."
-                className="h-8 pl-8 text-xs rounded-lg bg-muted/40 border-border/80"
-              />
-            </div>
-
-            <Select
-              value={tableFilter}
-              onValueChange={(v) => v && setTableFilter(v)}
+          {latestReport && (
+            <Link
+              href="/dashboard/reports"
+              className="text-xs font-medium text-primary hover:underline inline-flex items-center gap-1"
             >
-              <SelectTrigger className="h-8 w-auto min-w-[105px] rounded-lg border-border text-xs">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent className="rounded-xl">
-                <SelectItem value="All">All status</SelectItem>
-                <SelectItem value="In Progress">In Progress</SelectItem>
-                <SelectItem value="Completed">Completed</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </CardHeader>
+              View All Career Matches
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          )}
+        </div>
 
-        <CardContent className="p-0 overflow-x-auto">
-          <table className="w-full text-left text-xs sm:text-sm">
-            <thead>
-              <tr className="border-b border-border/60 text-muted-foreground text-xs">
-                <th className="py-3 px-6 font-medium">Module</th>
-                <th className="py-3 px-4 font-medium">Progress</th>
-                <th className="py-3 px-4 font-medium">Start date</th>
-                <th className="py-3 px-4 font-medium">Mentor</th>
-                <th className="py-3 px-4 font-medium">Status</th>
-                <th className="py-3 px-6 font-medium text-right">Duration</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/50">
-              {filteredModules.map((mod) => (
-                <tr
-                  key={mod.name}
-                  className="hover:bg-muted/30 transition-colors"
+        {careerMatches.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {careerMatches.map((match, idx) => {
+              const Icon = MATCH_ICONS[idx % MATCH_ICONS.length];
+              return (
+                <div
+                  key={match.role}
+                  className={cn(
+                    "rounded-xl border p-4 space-y-3 flex flex-col justify-between transition-colors",
+                    idx === 0
+                      ? "border-primary/40 bg-primary/[0.02]"
+                      : "border-border/80 bg-background hover:border-primary/30"
+                  )}
                 >
-                  <td className="py-3.5 px-6">
-                    <div className="font-medium text-foreground">
-                      {mod.name}
+                  <div className="space-y-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="h-9 w-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                          <Icon className="h-4 w-4" />
+                        </div>
+                        <h3 className="font-heading text-sm font-medium text-foreground leading-snug">
+                          {match.role}
+                        </h3>
+                      </div>
+                      <Badge
+                        variant="secondary"
+                        className="rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/80 shrink-0"
+                      >
+                        {match.fitScore}% Match
+                      </Badge>
                     </div>
-                    <div className="text-[11px] text-muted-foreground">
-                      {mod.track}
-                    </div>
-                  </td>
-                  <td className="py-3.5 px-4 min-w-[130px]">
-                    <div className="flex items-center gap-2.5">
-                      <Progress value={mod.progress} className="h-1.5 w-20" />
-                      <span className="text-xs font-medium text-foreground">
-                        {mod.progress}%
-                      </span>
-                    </div>
-                  </td>
-                  <td className="py-3.5 px-4 text-muted-foreground whitespace-nowrap">
-                    {mod.startDate}
-                  </td>
-                  <td className="py-3.5 px-4 text-foreground whitespace-nowrap">
-                    {mod.mentor}
-                  </td>
-                  <td className="py-3.5 px-4 whitespace-nowrap">
+
+                    <p className="text-xs text-muted-foreground leading-relaxed line-clamp-3">
+                      {match.whyItFits}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    <Badge
+                      variant="secondary"
+                      className="rounded-md text-[11px] font-normal"
+                    >
+                      {latestReport?.assessment?.industry || "Tech"}
+                    </Badge>
+                    <Badge
+                      variant="secondary"
+                      className="rounded-md text-[11px] font-normal"
+                    >
+                      {latestReport?.assessment?.targetTimelineMonths
+                        ? `${latestReport.assessment.targetTimelineMonths}m plan`
+                        : "Targeted"}
+                    </Badge>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="rounded-xl border border-dashed border-border p-8 text-center space-y-2">
+            <p className="text-sm text-muted-foreground">
+              Your personalized career path recommendations will appear here once
+              you submit an assessment.
+            </p>
+          </div>
+        )}
+      </section>
+
+      {/* Bottom Row: Skill Gap Analysis (6 cols) + Career Roadmap (6 cols) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        {/* Skill Gap Analysis */}
+        <section className="lg:col-span-6 rounded-2xl border border-border/80 bg-card p-6 space-y-5">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h2 className="font-heading text-lg font-medium text-foreground">
+                Skill Gap Analysis
+              </h2>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                {latestReport?.assessment?.targetRole
+                  ? `Your current readiness vs. target role requirements (${latestReport.assessment.targetRole})`
+                  : "Complete your assessment to benchmark your current skills"}
+              </p>
+            </div>
+            <Compass className="h-4 w-4 text-primary shrink-0 mt-1" />
+          </div>
+
+          {skillGaps.length > 0 ? (
+            <div className="space-y-3">
+              {skillGaps.map((gap) => (
+                <div
+                  key={gap.skill}
+                  className="rounded-xl border border-border/80 bg-background p-3.5 space-y-1.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-medium text-xs sm:text-sm text-foreground">
+                      {gap.skill}
+                    </span>
                     <Badge
                       variant="outline"
                       className={cn(
-                        "rounded-full text-[11px] font-medium gap-1",
-                        mod.status === "Completed"
-                          ? "border-primary/30 bg-accent text-primary"
-                          : "border-border bg-muted/50 text-foreground"
+                        "rounded-full text-[10px] uppercase font-medium shrink-0",
+                        gap.priority === "high"
+                          ? "border-red-200 text-red-700 bg-red-50"
+                          : gap.priority === "medium"
+                          ? "border-amber-200 text-amber-700 bg-amber-50"
+                          : "border-border text-muted-foreground bg-muted/40"
                       )}
                     >
-                      {mod.status === "Completed" ? (
-                        <CheckCircle2 className="h-3 w-3" />
-                      ) : (
-                        <Clock className="h-3 w-3" />
-                      )}
-                      <span>{mod.status}</span>
+                      {gap.priority} priority
                     </Badge>
-                  </td>
-                  <td className="py-3.5 px-6 text-right text-muted-foreground whitespace-nowrap">
-                    {mod.duration}
-                  </td>
-                </tr>
+                  </div>
+                  <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">
+                    {gap.whyItMatters}
+                  </p>
+                </div>
               ))}
-            </tbody>
-          </table>
-        </CardContent>
-      </Card>
+            </div>
+          ) : (
+            <div className="rounded-xl border border-dashed border-border p-8 text-center">
+              <p className="text-xs text-muted-foreground">
+                No skill gap analysis generated yet.
+              </p>
+            </div>
+          )}
+        </section>
+
+        {/* Your Career Roadmap */}
+        <section className="lg:col-span-6 rounded-2xl border border-border/80 bg-card p-6 flex flex-col justify-between space-y-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="font-heading text-lg font-medium text-foreground">
+                Your Career Roadmap
+              </h2>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                A personalized phased plan to move towards your target role.
+              </p>
+            </div>
+            {latestReport && (
+              <Link
+                href="/dashboard/reports"
+                className="text-xs font-medium text-primary hover:underline inline-flex items-center gap-1"
+              >
+                View Full Roadmap
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            )}
+          </div>
+
+          {roadmapPhases.length > 0 ? (
+            <div className="relative pt-2">
+              <div
+                aria-hidden="true"
+                className="hidden sm:block absolute left-10 right-10 top-6 h-px bg-border"
+              />
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 relative">
+                {roadmapPhases.map((phase, idx) => (
+                  <div
+                    key={phase.phase}
+                    className="flex sm:flex-col items-start sm:items-center sm:text-center gap-3 sm:gap-2.5"
+                  >
+                    <div
+                      className={cn(
+                        "h-8 w-8 rounded-full flex items-center justify-center text-xs font-semibold shrink-0 ring-4 ring-card",
+                        idx === 0
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-background border-2 border-border text-muted-foreground"
+                      )}
+                    >
+                      {idx === 0 ? (
+                        <CheckCircle2 className="h-4 w-4" />
+                      ) : (
+                        idx + 1
+                      )}
+                    </div>
+                    <div className="space-y-1 min-w-0">
+                      <div className="text-xs font-semibold text-foreground">
+                        {phase.timeframe}
+                      </div>
+                      <div className="text-xs font-medium text-primary line-clamp-1">
+                        {phase.phase}
+                      </div>
+                      <p className="text-[11px] text-muted-foreground leading-relaxed line-clamp-3">
+                        {phase.objectives[0] || phase.deliverables[0]}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="rounded-xl border border-dashed border-border p-8 text-center">
+              <p className="text-xs text-muted-foreground">
+                Your phased career roadmap will appear here after your first
+                assessment.
+              </p>
+            </div>
+          )}
+
+          {latestReport && (
+            <div className="pt-2 border-t border-border/60 flex items-center justify-between text-xs text-muted-foreground">
+              <span>
+                Target:{" "}
+                <strong className="font-medium text-foreground">
+                  {latestReport.assessment.targetRole}
+                </strong>
+              </span>
+              <span>
+                Updated{" "}
+                {new Date(latestReport.createdAt).toLocaleDateString("en-IN", {
+                  day: "numeric",
+                  month: "short",
+                })}
+              </span>
+            </div>
+          )}
+        </section>
+      </div>
     </div>
   );
 }
