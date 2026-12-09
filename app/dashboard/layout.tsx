@@ -130,7 +130,7 @@ export default function DashboardLayout({
           </header>
 
           {/* Unified Page Surface (no boxed outer background) */}
-          <main className="flex-1 bg-background p-5 sm:p-8 lg:p-10">
+          <main className="flex-1 bg-background px-5 py-7 sm:px-10 sm:py-10 lg:px-14 lg:py-12">
             <div className="max-w-7xl mx-auto">{children}</div>
           </main>
         </SidebarInset>

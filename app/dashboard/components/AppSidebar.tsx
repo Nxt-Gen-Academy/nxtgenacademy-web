@@ -34,7 +34,6 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
-  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
@@ -163,11 +162,6 @@ export default function AppSidebar({
                       />
                       <span>{item.label}</span>
                     </SidebarMenuButton>
-                    {item.href === "/dashboard" && (
-                      <SidebarMenuBadge className="bg-primary/10 text-primary text-[10px] font-semibold h-5 px-1.5 rounded-md">
-                        1/3
-                      </SidebarMenuBadge>
-                    )}
                   </SidebarMenuItem>
                 );
               })}

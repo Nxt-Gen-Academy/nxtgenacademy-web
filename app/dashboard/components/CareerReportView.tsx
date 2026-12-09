@@ -231,7 +231,7 @@ export default function CareerReportView({
               <h3 className="font-heading text-lg font-medium text-foreground">
                 Recommended Career Matches
               </h3>
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <p className="text-xs text-muted-foreground mt-2">
                 Roles aligned with your background, skills, and target timeline
               </p>
             </div>
@@ -306,7 +306,7 @@ export default function CareerReportView({
               <h3 className="font-heading text-lg font-medium text-foreground">
                 Transferable Skills
               </h3>
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <p className="text-xs text-muted-foreground mt-2">
                 Existing strengths you can carry directly into your target role
               </p>
             </div>
@@ -345,7 +345,7 @@ export default function CareerReportView({
               <h3 className="font-heading text-lg font-medium text-foreground">
                 Priority Skill Gaps
               </h3>
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <p className="text-xs text-muted-foreground mt-2">
                 Targeted capabilities to build for interview & role readiness
               </p>
             </div>
@@ -402,7 +402,7 @@ export default function CareerReportView({
             <h3 className="font-heading text-lg font-medium text-foreground">
               Phased Learning Roadmap
             </h3>
-            <p className="text-xs text-muted-foreground mt-0.5">
+            <p className="text-xs text-muted-foreground mt-2">
               Step-by-step execution plan tailored to your weekly schedule
             </p>
           </div>
@@ -475,7 +475,7 @@ export default function CareerReportView({
             <h3 className="font-heading text-lg font-medium text-foreground">
               Portfolio Project Ideas
             </h3>
-            <p className="text-xs text-muted-foreground mt-0.5">
+            <p className="text-xs text-muted-foreground mt-2">
               Hands-on builds to prove your capabilities to hiring managers
             </p>
           </div>
@@ -534,7 +534,7 @@ export default function CareerReportView({
             <h3 className="font-heading text-base font-medium text-foreground">
               Immediate Next Actions
             </h3>
-            <p className="text-xs text-muted-foreground mt-0.5">
+            <p className="text-xs text-muted-foreground mt-2">
               Start with these high-leverage steps this week
             </p>
           </div>
