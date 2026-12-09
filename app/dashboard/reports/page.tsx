@@ -139,7 +139,7 @@ export default function CareerReportsPage() {
               type="button"
               variant="outline"
               onClick={() => setDeleteDialogOpen(true)}
-              className="rounded-xl gap-1.5 text-muted-foreground hover:text-destructive hover:border-destructive/50 cursor-pointer"
+              className="rounded-xl gap-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive hover:border-destructive/40 transition-colors cursor-pointer"
             >
               <Trash2 className="h-4 w-4" />
               Delete Assessment
