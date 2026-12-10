@@ -81,7 +81,7 @@ export default function AppSidebar({
       {/* Top Brand Header */}
       <SidebarHeader className="px-3.5 pt-4 pb-2">
         <Link
-          href="/dashboard/overview"
+          href="/"
           className="flex items-center gap-2.5 h-9 px-2 rounded-lg hover:bg-muted/70 text-foreground transition-colors group-data-[collapsible=icon]:w-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
         >
           <Image
