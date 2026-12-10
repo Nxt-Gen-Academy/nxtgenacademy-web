@@ -27,12 +27,12 @@ export const DEFAULT_ASSESSMENT: AssessmentState = {
   currentRole: "Business Operations / Analyst",
   industry: "Technology / SaaS",
   customIndustry: "",
-  skills: ["SQL", "Excel / Spreadsheets", "Communication"],
-  interests: ["AI Product Management", "Data & Insights", "Product Strategy"],
+  skills: [],
+  interests: [],
   targetCareer: "AI Product Manager",
   learningHours: "5 – 10 hours per week",
   timeline: "Within 6 – 12 months",
-  learningStyle: "Live Cohort + Real Portfolio Projects",
+  learningStyle: "",
   careerGoalNote: "",
 };
 

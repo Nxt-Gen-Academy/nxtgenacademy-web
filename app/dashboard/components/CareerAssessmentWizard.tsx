@@ -40,7 +40,6 @@ import {
   EDUCATION_OPTIONS,
   INDUSTRY_OPTIONS,
   LEARNING_HOURS_OPTIONS,
-  LEARNING_STYLE_OPTIONS,
   ROLE_OPTIONS,
   TARGET_CAREER_OPTIONS,
   TIMELINE_OPTIONS,
@@ -301,7 +300,6 @@ export default function CareerAssessmentWizard({
       targetTimelineMonths: mapTimelineToMonths(formState.timeline),
       preferredLearningHoursPerWeek: mapHoursToNumber(formState.learningHours),
       location: "India",
-      learningStyle: formState.learningStyle,
       careerGoalNote: formState.careerGoalNote,
     };
 
@@ -621,16 +619,6 @@ export default function CareerAssessmentWizard({
           </div>
 
           <div className="space-y-5 max-w-2xl">
-            <IconSelectField
-              label="Preferred Learning Format"
-              required={false}
-              icon={Layers}
-              value={formState.learningStyle}
-              placeholder="Select learning style"
-              options={LEARNING_STYLE_OPTIONS}
-              onChange={(v) => updateField("learningStyle", v)}
-            />
-
             <div className="space-y-1.5">
               <Label className="text-xs font-medium text-foreground">
                 Specific Career Goals or Challenges (Optional)
@@ -712,7 +700,7 @@ export default function CareerAssessmentWizard({
           </div>
 
           {/* Background Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {[
               {
                 icon: GraduationCap,
@@ -728,11 +716,6 @@ export default function CareerAssessmentWizard({
                 icon: Building2,
                 label: "Industry",
                 value: resolvedIndustry,
-              },
-              {
-                icon: BookOpen,
-                label: "Preferred Format",
-                value: formState.learningStyle,
               },
             ].map((item) => {
               const ItemIcon = item.icon;
