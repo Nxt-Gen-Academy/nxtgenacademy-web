@@ -102,7 +102,11 @@ export default function Nav() {
                 {session?.user ? (
                   <Link
                     href="/dashboard"
-                    className={`${buttonVariants({ variant: "outline" })} rounded-xl px-4 py-2 h-auto text-sm font-medium hover:bg-primary hover:text-primary-foreground border-border/80 transition-all`}
+                    className={`inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-medium border transition-all ${
+                      isScrolled
+                        ? "border-border/80 bg-background text-foreground hover:bg-primary hover:text-primary-foreground hover:border-primary"
+                        : "border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white"
+                    }`}
                   >
                     Go to Dashboard
                   </Link>
