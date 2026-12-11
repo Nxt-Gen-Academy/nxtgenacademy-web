@@ -1,5 +1,4 @@
 import {
-  Sparkles,
   MonitorPlay,
   ClipboardList,
   Contact,
@@ -11,11 +10,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import ScrollReveal from "./ScrollReveal";
 
 const items = [
-  {
-    icon: <Sparkles className="h-5 w-5" />,
-    t: "Legal Job Guarantee Program",
-    d: "A clear, written agreement that guarantees real placement opportunities and supports your career growth completely.",
-  },
   {
     icon: <MonitorPlay className="h-5 w-5" />,
     t: "Proven Results",
