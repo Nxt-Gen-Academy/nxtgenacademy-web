@@ -9,6 +9,7 @@ import Footer from "./components/Footer";
 import Hero from "./components/Hero";
 import Journey from "./components/Journey";
 import Nav from "./components/Nav";
+import NexAiShowcase from "./components/NexAiShowcase";
 import OutcomeRecipe from "./components/OutcomeRecipe";
 import Programs from "./components/Programs";
 import Projects from "./components/Projects";
@@ -23,6 +24,7 @@ export default function Home() {
       <Hero />
       <Trust />
       <Accreditations />
+      <NexAiShowcase />
       <CareerTransitionPlanner />
       <Programs />
       <Projects />
