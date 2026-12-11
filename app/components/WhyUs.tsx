@@ -4,6 +4,7 @@ import {
   Contact,
   FileText,
   MonitorSmartphone,
+  GraduationCap,
 } from "lucide-react";
 import SectionHeading from "./SectionHeading";
 import { Card, CardContent } from "@/components/ui/card";
@@ -34,6 +35,11 @@ const items = [
     icon: <MonitorSmartphone className="h-5 w-5" />,
     t: "Alliances with Product Companies",
     d: "Meaningful alliances with product companies to bridge skill development and real employment.",
+  },
+  {
+    icon: <GraduationCap className="h-5 w-5" />,
+    t: "India’s First Domain-Specific Program Cohort",
+    d: "Industry-focused, AI-powered learning cohorts designed to prepare you for specialised business roles and high-growth career opportunities.",
   },
 ];
 
