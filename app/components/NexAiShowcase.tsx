@@ -94,8 +94,8 @@ export default function NexAiShowcase() {
                   direction="up"
                   delay={idx * 80}
                 >
-                  <div className="rounded-2xl border border-border/80 bg-card p-4.5 flex items-center gap-4 shadow-2xs card-hover-primary transition-all">
-                    <div className="h-11 w-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                  <div className="group rounded-2xl border border-border/80 bg-card p-4.5 flex items-center gap-4 shadow-2xs card-hover-primary transition-all">
+                    <div className="h-11 w-11 rounded-xl bg-primary/10 text-primary group-hover:bg-white/15 group-hover:text-white transition-colors flex items-center justify-center shrink-0">
                       <Icon className="h-5 w-5" />
                     </div>
                     <div className="min-w-0 space-y-0.5">
@@ -168,8 +168,8 @@ export default function NexAiShowcase() {
                   direction="up"
                   delay={idx * 80}
                 >
-                  <div className="rounded-2xl border border-border/80 bg-card p-4.5 flex items-center gap-4 shadow-2xs card-hover-primary transition-all">
-                    <div className="h-11 w-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                  <div className="group rounded-2xl border border-border/80 bg-card p-4.5 flex items-center gap-4 shadow-2xs card-hover-primary transition-all">
+                    <div className="h-11 w-11 rounded-xl bg-primary/10 text-primary group-hover:bg-white/15 group-hover:text-white transition-colors flex items-center justify-center shrink-0">
                       <Icon className="h-5 w-5" />
                     </div>
                     <div className="min-w-0 space-y-0.5">
