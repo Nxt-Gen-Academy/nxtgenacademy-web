@@ -70,6 +70,7 @@ export default function DashboardLayout({
   const firstName = user.name ? user.name.split(" ")[0] : "Learner";
   const currentNav =
     DASHBOARD_NAV.find((item) => item.href === pathname) ?? DASHBOARD_NAV[1];
+  const isChatPage = pathname === "/dashboard/chat";
 
   return (
     <TooltipProvider>
@@ -113,10 +114,16 @@ export default function DashboardLayout({
             </div>
           </header>
 
-          {/* Unified Page Surface (no boxed outer background) */}
-          <main className="flex-1 bg-background px-5 py-7 sm:px-10 sm:py-10 lg:px-14 lg:py-12">
-            <div className="max-w-7xl mx-auto">{children}</div>
-          </main>
+          {/* Unified Page Surface */}
+          {isChatPage ? (
+            <main className="flex-1 bg-background flex flex-col min-h-0 overflow-hidden">
+              {children}
+            </main>
+          ) : (
+            <main className="flex-1 bg-background px-5 py-7 sm:px-10 sm:py-10 lg:px-14 lg:py-12">
+              <div className="max-w-7xl mx-auto">{children}</div>
+            </main>
+          )}
         </SidebarInset>
       </SidebarProvider>
     </TooltipProvider>
