@@ -123,6 +123,7 @@ model CareerAssessment {
   careerGoalNote                String?
   createdAt                     DateTime       @default(now())
   reports                       CareerReport[]
+  chatSessions                  ChatSession[]
 
   @@index([userId])
   @@map("career_assessment")
@@ -141,6 +142,72 @@ model CareerReport {
   @@index([userId])
   @@index([assessmentId])
   @@map("career_report")
+}
+
+model ChatSession {
+  id           String               @id @default(uuid())
+  userId       String
+  assessmentId String?
+  title        String
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+  assessment   CareerAssessment?    @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  messages     ChatMessage[]
+  summary      ConversationSummary?
+
+  @@index([userId, updatedAt])
+  @@index([assessmentId])
+  @@map("chat_sessions")
+}
+
+model ChatMessage {
+  id              String      @id @default(uuid())
+  sessionId       String
+  userId          String
+  role            String
+  content         String
+  status          String      @default("complete")
+  clientMessageId String?
+  modelId         String?
+  inputTokens     Int?
+  outputTokens    Int?
+  createdAt       DateTime    @default(now())
+  session         ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, clientMessageId])
+  @@index([sessionId, createdAt])
+  @@map("chat_messages")
+}
+
+model ConversationSummary {
+  id               String      @id @default(uuid())
+  sessionId        String      @unique
+  summary          String
+  throughMessageId String?
+  version          Int         @default(1)
+  updatedAt        DateTime    @updatedAt
+  session          ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@map("conversation_summaries")
+}
+
+model UserAiUsage {
+  id            String   @id @default(uuid())
+  userId        String
+  sessionId     String?
+  requestType   String
+  modelId       String
+  promptVersion String   @default("v1")
+  inputTokens   Int?
+  outputTokens  Int?
+  cachedTokens  Int?
+  latencyMs     Int      @default(0)
+  success       Boolean  @default(true)
+  errorCategory String?
+  createdAt     DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@map("user_ai_usage")
 }
 
 
