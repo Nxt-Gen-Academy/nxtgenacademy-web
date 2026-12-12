@@ -22,7 +22,7 @@ export default async function AdminPage() {
       .from("user_roles")
       .select("user_id, role, active, created_at")
       .order("created_at", { ascending: false }),
-    admin.from("profiles").select("id, full_name"),
+    admin.from("profiles").select("id, full_name, target_role, domain"),
     admin.auth.admin.listUsers({ perPage: 200 }),
     admin
       .from("admin_audit_log")
@@ -31,9 +31,16 @@ export default async function AdminPage() {
       .limit(50),
   ]);
 
-  const profileMap = new Map<string, string>();
+  const profileMap = new Map<
+    string,
+    { fullName: string; targetRole: string | null; domain: string | null }
+  >();
   for (const p of profilesRes.data ?? []) {
-    if (p.full_name) profileMap.set(p.id, p.full_name);
+    profileMap.set(p.id, {
+      fullName: p.full_name ?? "",
+      targetRole: p.target_role ?? null,
+      domain: p.domain ?? null,
+    });
   }
 
   const authUserMap = new Map<
@@ -41,18 +48,26 @@ export default async function AdminPage() {
     {
       email: string;
       fullName: string;
+      avatarUrl: string | null;
       emailConfirmed: boolean;
       lastSignInAt: string | null;
     }
   >();
   for (const u of authUsersRes.data?.users ?? []) {
+    const meta = u.user_metadata ?? {};
     const metaName =
-      typeof u.user_metadata?.full_name === "string"
-        ? u.user_metadata.full_name
-        : "";
+      (typeof meta.full_name === "string" && meta.full_name) ||
+      (typeof meta.name === "string" && meta.name) ||
+      "";
+    const avatarUrl =
+      (typeof meta.avatar_url === "string" && meta.avatar_url) ||
+      (typeof meta.picture === "string" && meta.picture) ||
+      null;
+
     authUserMap.set(u.id, {
       email: u.email ?? "",
       fullName: metaName,
+      avatarUrl,
       emailConfirmed: Boolean(u.email_confirmed_at),
       lastSignInAt: u.last_sign_in_at ?? null,
     });
@@ -60,17 +75,21 @@ export default async function AdminPage() {
 
   const students: AdminStudentRow[] = (rolesRes.data ?? []).map((r) => {
     const authInfo = authUserMap.get(r.user_id);
+    const profile = profileMap.get(r.user_id);
     return {
       userId: r.user_id,
       email: authInfo?.email ?? "",
       fullName:
-        profileMap.get(r.user_id) ||
+        profile?.fullName ||
         authInfo?.fullName ||
         authInfo?.email?.split("@")[0] ||
         "Learner",
+      avatarUrl: authInfo?.avatarUrl ?? null,
       role: r.role as "student" | "admin",
       active: Boolean(r.active),
       emailConfirmed: authInfo?.emailConfirmed ?? false,
+      targetRole: profile?.targetRole ?? null,
+      domain: profile?.domain ?? null,
       createdAt: r.created_at,
       lastSignInAt: authInfo?.lastSignInAt ?? null,
     };
@@ -100,10 +119,14 @@ export default async function AdminPage() {
     };
   });
 
+  const currentAdminRow = students.find((s) => s.userId === user.id);
+
   return (
     <AdminConsole
       currentAdminId={user.id}
+      adminName={user.name}
       adminEmail={user.email}
+      adminAvatarUrl={currentAdminRow?.avatarUrl ?? null}
       students={students}
       logs={logs}
     />
