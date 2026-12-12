@@ -80,7 +80,7 @@ export default function ChatSessionList({
         type="button"
         variant="ghost"
         onClick={() => onNewChatDialogOpenChange(true)}
-        className="w-full justify-start gap-2.5 h-10 px-3 rounded-xl text-sm font-medium text-foreground hover:bg-background hover:shadow-2xs border border-transparent hover:border-border/70 transition-all cursor-pointer"
+        className="w-full justify-start gap-2.5 h-10 px-3 text-sm font-medium text-foreground hover:bg-background border border-transparent hover:border-border/70 transition-all cursor-pointer"
       >
         <SquarePen className="h-4 w-4 text-primary shrink-0" />
         <span>New chat</span>
@@ -223,7 +223,7 @@ export default function ChatSessionList({
               variant="outline"
               disabled={isCreating}
               onClick={() => onNewChatDialogOpenChange(false)}
-              className="rounded-xl cursor-pointer"
+              className="cursor-pointer"
             >
               Cancel
             </Button>
@@ -231,7 +231,7 @@ export default function ChatSessionList({
               type="button"
               disabled={isCreating || !selectedAssessmentId}
               onClick={handleStartSelectedChat}
-              className="rounded-xl gap-1.5 cursor-pointer"
+              className="gap-1.5 cursor-pointer"
             >
               {isCreating ? (
                 <>
@@ -275,7 +275,7 @@ export default function ChatSessionList({
               variant="outline"
               disabled={isDeleting}
               onClick={() => setDeleteTarget(null)}
-              className="rounded-xl cursor-pointer"
+              className="cursor-pointer"
             >
               Cancel
             </Button>
@@ -284,7 +284,7 @@ export default function ChatSessionList({
               variant="destructive"
               disabled={isDeleting}
               onClick={handleConfirmDelete}
-              className="rounded-xl gap-1.5 cursor-pointer"
+              className="gap-1.5 cursor-pointer"
             >
               {isDeleting ? (
                 <>

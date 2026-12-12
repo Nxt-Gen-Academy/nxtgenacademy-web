@@ -59,7 +59,7 @@ export default function DashboardHeader({
           variant="ghost"
           size="sm"
           onClick={() => toast.info("No unread notifications.")}
-          className="h-9 px-2.5 rounded-xl text-muted-foreground hover:text-foreground gap-1.5 cursor-pointer"
+          className="h-9 px-2.5 text-muted-foreground hover:text-foreground gap-1.5 cursor-pointer"
         >
           <Bell className="h-4 w-4" />
           <span className="text-xs font-medium hidden sm:inline">2</span>
@@ -73,7 +73,7 @@ export default function DashboardHeader({
         <Button
           type="button"
           onClick={onStartAssessment}
-          className="h-9 px-4 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 text-xs sm:text-sm font-medium shadow-xs cursor-pointer gap-1.5"
+          className="h-9 px-4 bg-primary text-primary-foreground hover:bg-primary/90 text-xs sm:text-sm font-medium cursor-pointer gap-1.5"
         >
           <Sparkles className="h-3.5 w-3.5" />
           <span>Career Assessment</span>

@@ -322,7 +322,7 @@ export default function StudentDataTable({
                       type="button"
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground cursor-pointer"
+                      className="h-8 w-8 text-muted-foreground hover:text-foreground cursor-pointer"
                     />
                   }
                 >
@@ -561,7 +561,7 @@ export default function StudentDataTable({
                 size="sm"
                 onClick={() => table.previousPage()}
                 disabled={!table.getCanPreviousPage()}
-                className="h-7 rounded-lg px-2.5 text-xs cursor-pointer"
+                className="h-7 px-2.5 text-xs cursor-pointer"
               >
                 Previous
               </Button>
@@ -571,7 +571,7 @@ export default function StudentDataTable({
                 size="sm"
                 onClick={() => table.nextPage()}
                 disabled={!table.getCanNextPage()}
-                className="h-7 rounded-lg px-2.5 text-xs cursor-pointer"
+                className="h-7 px-2.5 text-xs cursor-pointer"
               >
                 Next
               </Button>
@@ -600,7 +600,7 @@ export default function StudentDataTable({
             variant="ghost"
             disabled={isBulkUpdating}
             onClick={() => handleBulkStatus(false)}
-            className="h-7 rounded-lg px-2.5 text-xs text-background hover:bg-background/15 hover:text-background cursor-pointer"
+            className="h-7 px-2.5 text-xs text-background hover:bg-background/15 hover:text-background cursor-pointer"
           >
             <UserX className="h-3.5 w-3.5 mr-1.5" />
             Suspend
@@ -611,7 +611,7 @@ export default function StudentDataTable({
             variant="ghost"
             disabled={isBulkUpdating}
             onClick={() => handleBulkStatus(true)}
-            className="h-7 rounded-lg px-2.5 text-xs text-background hover:bg-background/15 hover:text-background cursor-pointer"
+            className="h-7 px-2.5 text-xs text-background hover:bg-background/15 hover:text-background cursor-pointer"
           >
             <UserCheck className="h-3.5 w-3.5 mr-1.5" />
             Reactivate
@@ -707,7 +707,7 @@ export default function StudentDataTable({
                       size="sm"
                       disabled={updatingId === inspectedUser.userId}
                       onClick={() => handleToggleSingle(inspectedUser)}
-                      className="rounded-xl text-xs cursor-pointer"
+                      className="text-xs cursor-pointer"
                     >
                       {updatingId === inspectedUser.userId ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" />

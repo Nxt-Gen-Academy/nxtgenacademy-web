@@ -7,6 +7,7 @@ import {
   ArrowUpRight, 
   TrendingUp 
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { WordStaggerHeading } from "@/components/ui/WordStaggerHeading";
 import ScrollReveal from "./ScrollReveal";
 
@@ -56,8 +57,6 @@ export default function AISkillGap() {
     <section id="skill-gap" className="py-20 lg:py-28 relative overflow-hidden bg-background">
       {/* Background Lighting Accents */}
       <div className="absolute inset-0 grid-pattern opacity-10 pointer-events-none [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_75%)]" />
-      <div className="absolute top-[20%] left-[-10%] w-[600px] h-[600px] bg-primary/10 rounded-full blur-[160px] -z-10 pointer-events-none" />
-      <div className="absolute bottom-[20%] right-[-10%] w-[600px] h-[600px] bg-sky-500/10 rounded-full blur-[160px] -z-10 pointer-events-none" />
 
       <div className="section-divider" />
 
@@ -109,7 +108,7 @@ export default function AISkillGap() {
 
         {/* ── Main Growth Curve Card ── */}
         <ScrollReveal direction="up" delay={300}>
-          <div className="card-premium rounded-3xl p-6 sm:p-10 shadow-sm border border-border/80 bg-card/95 backdrop-blur-md relative overflow-hidden">
+          <div className="card-premium rounded-2xl p-6 sm:p-10 shadow-sm border border-border/80 bg-card/95 backdrop-blur-md relative overflow-hidden">
             
             {/* Top Row: Metric Header & Faster Growth Badge */}
             <div className="flex items-center justify-between gap-4 mb-6">
@@ -355,13 +354,14 @@ export default function AISkillGap() {
         <ScrollReveal direction="up" delay={400}>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
             {/* Primary Action Button */}
-            <button
+            <Button
+              type="button"
               onClick={handleOpenExplore}
-              className="group inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 font-medium text-sm sm:text-base bg-primary text-primary-foreground shadow-lg shadow-primary/25 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-primary/40 cursor-pointer active:scale-[0.98]"
+              className="group px-7 py-3.5 h-auto font-medium text-sm sm:text-base bg-primary text-primary-foreground transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-primary/90 cursor-pointer active:scale-[0.98]"
             >
               <span>Explore Our Programs</span>
-              <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </button>
+              <ArrowUpRight className="h-4 w-4 ml-1.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </Button>
           </div>
         </ScrollReveal>
 

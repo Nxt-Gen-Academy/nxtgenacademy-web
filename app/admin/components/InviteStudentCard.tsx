@@ -166,7 +166,7 @@ export default function InviteStudentCard() {
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full h-10 rounded-xl bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 shadow-sm cursor-pointer"
+                className="w-full h-10 bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 cursor-pointer"
               >
                 {isSubmitting ? (
                   <>

@@ -28,7 +28,7 @@ export default function SavedRoadmapsPage() {
             No roadmaps saved yet. Generate your first personalized roadmap
             from the Career Assessment wizard.
           </p>
-          <Link href="/dashboard" className={`${buttonVariants()} rounded-xl`}>
+          <Link href="/dashboard" className={buttonVariants()}>
             Create Roadmap
           </Link>
         </div>

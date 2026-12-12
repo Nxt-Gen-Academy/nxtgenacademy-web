@@ -80,7 +80,7 @@ export default function AuthShowcase() {
               variant="secondary"
               onClick={handlePrevSlide}
               aria-label="Previous testimonial"
-              className="h-9 w-9 rounded-lg bg-background text-foreground hover:bg-background/90 cursor-pointer"
+              className="h-9 w-9 bg-background text-foreground hover:bg-background/90 cursor-pointer"
             >
               <ArrowLeft className="h-4 w-4" />
             </Button>
@@ -89,7 +89,7 @@ export default function AuthShowcase() {
               size="icon"
               onClick={handleNextSlide}
               aria-label="Next testimonial"
-              className="h-9 w-9 rounded-lg bg-foreground text-background hover:bg-foreground/90 cursor-pointer"
+              className="h-9 w-9 bg-foreground text-background hover:bg-foreground/90 cursor-pointer"
             >
               <ArrowRight className="h-4 w-4" />
             </Button>

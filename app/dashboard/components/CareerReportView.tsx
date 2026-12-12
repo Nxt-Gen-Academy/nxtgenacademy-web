@@ -513,7 +513,7 @@ export default function CareerReportView({
                   <Badge
                     key={skill}
                     variant="secondary"
-                    className="rounded-md text-[11px] font-normal"
+                    className="rounded-full text-[11px] font-normal"
                   >
                     {skill}
                   </Badge>

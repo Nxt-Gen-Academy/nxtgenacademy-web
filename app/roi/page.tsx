@@ -1,6 +1,7 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
 import { TrendingUp, BadgeCheck, ArrowRight, Sparkles } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 const TRACKS = [
   { id: 'ba', name: 'Business Analytics with Gen AI', range: '45–65%', hike: 0.55 },
@@ -177,13 +178,15 @@ export default function ROICalculator() {
             </label>
             <div className="space-y-2">
               {TRACKS.map((t) => (
-                <button
+                <Button
                   key={t.id}
+                  type="button"
+                  variant="outline"
                   onClick={() => {
                     setTrackId(t.id);
                     reset();
                   }}
-                  className="w-full flex items-center justify-between px-3 py-2.5 rounded-sm text-left transition-colors"
+                  className="w-full h-auto flex items-center justify-between px-4 py-2.5 text-left transition-colors cursor-pointer"
                   style={{
                     background: trackId === t.id ? COLORS.ink : 'transparent',
                     border: `1px solid ${trackId === t.id ? COLORS.ink : COLORS.paperLine}`,
@@ -207,17 +210,18 @@ export default function ROICalculator() {
                   >
                     {t.range}
                   </span>
-                </button>
+                </Button>
               ))}
             </div>
           </div>
 
           {/* Generate button */}
           <div className="px-6 sm:px-8 py-6">
-            <button
+            <Button
+              type="button"
               onClick={handleGenerate}
               disabled={stage === 'printing'}
-              className="w-full flex items-center justify-center gap-2 py-3 rounded-sm"
+              className="w-full h-auto flex items-center justify-center gap-2 py-3 cursor-pointer"
               style={{
                 background: COLORS.ink,
                 color: COLORS.paper,
@@ -233,7 +237,7 @@ export default function ROICalculator() {
                   GENERATE PROJECTION <ArrowRight size={14} />
                 </>
               )}
-            </button>
+            </Button>
           </div>
 
           {/* Result */}
@@ -352,12 +356,13 @@ export default function ROICalculator() {
                   style={{ borderTop: `1px dashed ${COLORS.paperLine}` }}
                   className="pt-5 flex items-center justify-between flex-wrap gap-3"
                 >
-                  <button
-                    className="flex items-center gap-2 px-4 py-2.5 rounded-sm"
+                  <Button
+                    type="button"
+                    className="flex items-center gap-2 px-5 py-2.5 h-auto cursor-pointer"
                     style={{ background: COLORS.ink, color: COLORS.paper, fontFamily: "'IBM Plex Sans', sans-serif" }}
                   >
                     <Sparkles size={14} /> Talk to a mentor <ArrowRight size={14} />
-                  </button>
+                  </Button>
                   <a
                     href="#"
                     style={{ color: COLORS.ink, fontFamily: "'IBM Plex Sans', sans-serif" }}

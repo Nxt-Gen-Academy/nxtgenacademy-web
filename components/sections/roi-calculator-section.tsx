@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useId } from "react";
 import { TrendingUp, BadgeCheck, ArrowRight, Sparkles } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
 import ScrollReveal from "@/app/components/ScrollReveal";
 import { WordStaggerHeading } from "@/components/ui/WordStaggerHeading";
 
@@ -221,16 +222,18 @@ export default function ROICalculatorSection() {
                   {TRACKS.map((t) => {
                     const isSelected = trackId === t.id;
                     return (
-                      <button
+                      <Button
                         key={t.id}
+                        type="button"
+                        variant="outline"
                         onClick={() => {
                           setTrackId(t.id);
                           reset();
                         }}
-                        className={`w-full flex items-center justify-between px-4 py-3 rounded-xl border text-left transition-all duration-200 cursor-pointer ${
+                        className={`w-full h-auto flex items-center justify-between px-4 py-3 rounded-xl border text-left transition-all duration-200 cursor-pointer ${
                           isSelected
-                            ? "bg-primary/10 border-primary shadow-[0_0_12px_oklch(0.583_0.222_258.6/0.15)] text-foreground"
-                            : "bg-white/[0.01] border-border/50 text-muted-foreground hover:border-border hover:bg-white/[0.03]"
+                            ? "bg-primary/10 border-primary text-foreground"
+                            : "bg-card border-border/60 text-muted-foreground hover:border-border hover:bg-muted/30"
                         }`}
                       >
                         <div className="flex items-center gap-3">
@@ -248,7 +251,7 @@ export default function ROICalculatorSection() {
                         <span className="text-xs font-mono font-semibold shrink-0 ml-3 text-primary">
                           {t.range} hike
                         </span>
-                      </button>
+                      </Button>
                     );
                   })}
                 </div>
@@ -256,10 +259,11 @@ export default function ROICalculatorSection() {
 
               {/* Calculate Action */}
               <div className="py-6">
-                <button
+                <Button
+                  type="button"
                   onClick={handleGenerate}
                   disabled={stage === "printing"}
-                  className="w-full relative overflow-hidden inline-flex items-center justify-center rounded-xl py-4 font-semibold text-sm bg-primary text-primary-foreground transition-all duration-300 hover:shadow-[0_8px_20px_oklch(0.583_0.222_258.6/0.25)] cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
+                  className="w-full h-auto py-4 font-semibold text-sm bg-primary text-primary-foreground transition-all duration-200 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
                 >
                   {stage === "printing" ? (
                     <span className="flex items-center gap-2 tracking-wider font-mono">
@@ -274,7 +278,7 @@ export default function ROICalculatorSection() {
                       Calculate My Projection <ArrowRight className="h-4 w-4" />
                     </span>
                   )}
-                </button>
+                </Button>
               </div>
 
               {/* Result State (Reveals dynamically) */}
@@ -368,15 +372,16 @@ export default function ROICalculatorSection() {
                   {/* Result State CTAs */}
                   {stage === "done" && (
                     <div className="flex flex-col sm:flex-row gap-3 pt-5 border-t border-border/40">
-                      <button
+                      <Button
+                        type="button"
                         onClick={handleOpenSignup}
-                        className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl py-3 px-4 font-semibold text-sm bg-primary text-white hover:bg-primary/90 hover:shadow-[0_0_15px_oklch(0.50_0.20_258/0.25)] transition-all cursor-pointer font-mono uppercase tracking-wide"
+                        className="flex-1 h-auto py-3 px-4 font-semibold text-sm bg-primary text-primary-foreground hover:bg-primary/90 transition-all cursor-pointer font-mono uppercase tracking-wide gap-2"
                       >
                         <Sparkles className="h-4 w-4" /> Book Mentor Session
-                      </button>
+                      </Button>
                       <a
                         href="#curriculum"
-                        className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl py-3 px-4 font-semibold text-sm border border-border bg-card/20 text-foreground hover:bg-card/50 transition-all font-mono"
+                        className={`${buttonVariants({ variant: "outline" })} flex-1 h-auto py-3 px-4 font-semibold text-sm border-border text-foreground hover:bg-muted transition-all font-mono`}
                       >
                         Explore Curriculum
                       </a>

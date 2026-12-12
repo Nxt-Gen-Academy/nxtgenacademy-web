@@ -204,7 +204,7 @@ export default function AdminConsole({
               variant="outline"
               size="sm"
               onClick={() => exportStudentsCsv(students)}
-              className="h-9 rounded-xl text-xs cursor-pointer"
+              className="h-9 text-xs cursor-pointer"
             >
               <Download className="h-3.5 w-3.5 mr-1.5" />
               Export
@@ -214,7 +214,7 @@ export default function AdminConsole({
               asChild
               variant="outline"
               size="sm"
-              className="lg:hidden h-9 rounded-xl text-xs"
+              className="lg:hidden h-9 text-xs"
             >
               <Link href="/dashboard">Dashboard</Link>
             </Button>

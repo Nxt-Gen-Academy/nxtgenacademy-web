@@ -139,7 +139,7 @@ export default function SignUpForm({ idPrefix = "" }: { idPrefix?: string }) {
 
   if (submitted) {
     return (
-      <div className="mt-6 flex flex-col items-center justify-center p-6 text-center border border-border bg-card/60 rounded-3xl space-y-4">
+      <div className="mt-6 flex flex-col items-center justify-center p-6 text-center border border-border bg-card/60 rounded-2xl space-y-4">
         <CheckCircle className="h-12 w-12 text-primary animate-bounce" />
         <h3 className="font-heading text-lg font-medium text-foreground">
           Enquiry Submitted!
@@ -162,7 +162,7 @@ export default function SignUpForm({ idPrefix = "" }: { idPrefix?: string }) {
             setValue("message", "");
           }}
           variant="outline"
-          className="mt-2 rounded-xl text-xs"
+          className="mt-2 text-xs cursor-pointer"
         >
           Submit another enquiry
         </Button>
@@ -206,7 +206,7 @@ export default function SignUpForm({ idPrefix = "" }: { idPrefix?: string }) {
               type="button"
               onClick={() => router.push("/dashboard")}
               variant="outline"
-              className="rounded-lg h-auto py-1.5 px-3 text-xs hover:bg-primary/10 hover:text-primary font-medium shrink-0 border-border/80"
+              className="h-auto py-1.5 px-3 text-xs hover:bg-primary/10 hover:text-primary font-medium shrink-0 border-border/80 cursor-pointer"
             >
               Dashboard
             </Button>
@@ -235,7 +235,7 @@ export default function SignUpForm({ idPrefix = "" }: { idPrefix?: string }) {
                   } catch {}
                 }
               }}
-              className="rounded-xl bg-card/60 hover:bg-card h-auto py-3 border-border/80"
+              className="bg-card/60 hover:bg-card h-auto py-3 border-border/80"
             />
 
             {/* Divider */}
@@ -417,7 +417,7 @@ export default function SignUpForm({ idPrefix = "" }: { idPrefix?: string }) {
             type="submit"
             disabled={isSubmitting}
             size="lg"
-            className="w-full rounded-xl h-auto py-3 text-sm font-medium transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_4px_12px_oklch(0.583_0.222_258.6/0.2)] mt-2"
+            className="w-full h-auto py-3 text-sm font-medium transition-all duration-200 ease-out hover:-translate-y-0.5 mt-2 cursor-pointer"
           >
             {isSubmitting ? "Submitting..." : "Submit Enquiry"}
           </Button>
