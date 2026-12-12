@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { Eye, EyeOff, Loader2, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
 
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -22,12 +22,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import GoogleLoginButton from "@/app/components/GoogleLoginButton";
-import {
-  signInSchema,
-  signUpSchema,
-  type SignInFormValues,
-  type SignUpFormValues,
-} from "../schemas";
+import { signInSchema, type SignInFormValues } from "../schemas";
 
 function PasswordInput({
   value,
@@ -149,22 +144,9 @@ function SignInFormFields({
           name="password"
           render={({ field }) => (
             <FormItem>
-              <div className="flex items-center justify-between">
-                <FormLabel className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                  Password
-                </FormLabel>
-                <button
-                  type="button"
-                  onClick={() =>
-                    toast.info(
-                      "Please contact info@nxtgenacademy.co.in or sign in with Google."
-                    )
-                  }
-                  className="text-xs font-medium text-primary hover:underline cursor-pointer"
-                >
-                  Forgot Password?
-                </button>
-              </div>
+              <FormLabel className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                Password
+              </FormLabel>
               <FormControl>
                 <PasswordInput
                   name={field.name}
@@ -198,200 +180,39 @@ function SignInFormFields({
   );
 }
 
-function SignUpFormFields({
-  onError,
-  onSuccess,
+export default function AuthForm({
+  accessPending = false,
 }: {
-  onError: (msg: string) => void;
-  onSuccess: () => void;
+  accessPending?: boolean;
 }) {
-  const form = useForm<SignUpFormValues>({
-    resolver: zodResolver(signUpSchema),
-    defaultValues: {
-      name: "",
-      email: "",
-      password: "",
-      confirmPassword: "",
-    },
-  });
-
-  const isSubmitting = form.formState.isSubmitting;
-
-  const onSubmit = async (values: SignUpFormValues) => {
-    onError("");
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase) {
-      onError(
-        "Supabase Auth is not configured. Please check your environment variables."
-      );
-      return;
-    }
-
-    try {
-      const { data, error } = await supabase.auth.signUp({
-        email: values.email.trim(),
-        password: values.password,
-        options: {
-          data: {
-            full_name: values.name.trim(),
-            name: values.name.trim(),
-          },
-          emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(
-            "/dashboard"
-          )}`,
-        },
-      });
-
-      if (error) {
-        onError(
-          error.message || "Unable to create account. Please try again."
-        );
-        return;
-      }
-
-      if (data.session) {
-        toast.success("Account created! Redirecting to dashboard...");
-        onSuccess();
-      } else {
-        toast.success(
-          "Account created! Please check your email to confirm your account."
-        );
-      }
-    } catch (err) {
-      console.error("Create account error:", err);
-      onError("Unable to create account right now. Please try again.");
-    }
-  };
-
-  return (
-    <Form {...form}>
-      <form
-        onSubmit={form.handleSubmit(onSubmit)}
-        className="space-y-4"
-        noValidate
-      >
-        <FormField
-          control={form.control}
-          name="name"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                Full Name
-              </FormLabel>
-              <FormControl>
-                <Input
-                  type="text"
-                  placeholder="Jane Doe"
-                  disabled={isSubmitting}
-                  className="h-11 rounded-xl border-border bg-background px-3.5 text-sm"
-                  {...field}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={form.control}
-          name="email"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                Email
-              </FormLabel>
-              <FormControl>
-                <Input
-                  type="email"
-                  placeholder="name@example.com"
-                  disabled={isSubmitting}
-                  className="h-11 rounded-xl border-border bg-background px-3.5 text-sm"
-                  {...field}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={form.control}
-          name="password"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                Password
-              </FormLabel>
-              <FormControl>
-                <PasswordInput
-                  name={field.name}
-                  value={field.value}
-                  onChange={field.onChange}
-                  onBlur={field.onBlur}
-                  disabled={isSubmitting}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={form.control}
-          name="confirmPassword"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                Confirm Password
-              </FormLabel>
-              <FormControl>
-                <PasswordInput
-                  name={field.name}
-                  value={field.value}
-                  onChange={field.onChange}
-                  onBlur={field.onBlur}
-                  disabled={isSubmitting}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <Button
-          type="submit"
-          disabled={isSubmitting}
-          className="w-full h-11 rounded-xl bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 shadow-md shadow-primary/20 cursor-pointer mt-2"
-        >
-          {isSubmitting ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin mr-2" />
-              Creating account...
-            </>
-          ) : (
-            "Create account"
-          )}
-        </Button>
-      </form>
-    </Form>
-  );
-}
-
-export default function AuthForm() {
   const router = useRouter();
   const { data: session, isPending } = useAuthSession();
-  const [isSignUp, setIsSignUp] = useState(false);
   const [authError, setAuthError] = useState("");
+  const [isSigningOut, setIsSigningOut] = useState(false);
 
   useEffect(() => {
-    if (!isPending && session?.user) {
+    if (!accessPending && !isPending && session?.user) {
       router.replace("/dashboard");
     }
-  }, [session, isPending, router]);
+  }, [accessPending, session, isPending, router]);
 
   const handleSuccess = () => {
     router.push("/dashboard");
     router.refresh();
+  };
+
+  const handleSignOut = async () => {
+    setIsSigningOut(true);
+    try {
+      const supabase = getSupabaseBrowserClient();
+      if (supabase) {
+        await supabase.auth.signOut();
+      }
+      router.replace("/login");
+      router.refresh();
+    } finally {
+      setIsSigningOut(false);
+    }
   };
 
   return (
@@ -423,14 +244,42 @@ export default function AuthForm() {
       <div className="my-10 w-full max-w-md">
         <div className="mb-6">
           <h1 className="font-heading text-2xl sm:text-3xl font-medium tracking-tight text-foreground">
-            {isSignUp ? "Create an account" : "Welcome back"}
+            Welcome back
           </h1>
           <p className="mt-1.5 text-sm text-muted-foreground">
-            {isSignUp
-              ? "Enter your details to start your NxtGen journey"
-              : "Please enter your account details"}
+            Sign in with your invited NxtGen Academy account
           </p>
         </div>
+
+        {accessPending && (
+          <div className="mb-5 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3.5 text-xs text-foreground space-y-2.5">
+            <div className="flex items-start gap-2.5">
+              <ShieldAlert className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-semibold text-amber-900 dark:text-amber-200">
+                  Access pending or suspended
+                </p>
+                <p className="mt-0.5 text-muted-foreground leading-relaxed">
+                  Your account is not active in NxtGen Academy yet. Please
+                  contact your academy administrator for an invitation or
+                  reactivation.
+                </p>
+              </div>
+            </div>
+            {session?.user && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleSignOut}
+                disabled={isSigningOut}
+                className="h-8 rounded-lg text-xs cursor-pointer"
+              >
+                {isSigningOut ? "Signing out..." : "Sign out & switch account"}
+              </Button>
+            )}
+          </div>
+        )}
 
         {authError && (
           <div className="mb-5 rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs font-medium text-destructive">
@@ -438,19 +287,7 @@ export default function AuthForm() {
           </div>
         )}
 
-        {isSignUp ? (
-          <SignUpFormFields
-            key="signup"
-            onError={setAuthError}
-            onSuccess={handleSuccess}
-          />
-        ) : (
-          <SignInFormFields
-            key="signin"
-            onError={setAuthError}
-            onSuccess={handleSuccess}
-          />
-        )}
+        <SignInFormFields onError={setAuthError} onSuccess={handleSuccess} />
 
         {/* Divider */}
         <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground">
@@ -467,19 +304,10 @@ export default function AuthForm() {
         />
       </div>
 
-      {/* Bottom Toggle */}
-      <div className="text-left text-sm text-muted-foreground">
-        {isSignUp ? "Already have an account?" : "New to NxtGen Academy?"}{" "}
-        <button
-          type="button"
-          onClick={() => {
-            setIsSignUp((prev) => !prev);
-            setAuthError("");
-          }}
-          className="font-semibold text-primary hover:underline cursor-pointer"
-        >
-          {isSignUp ? "Sign in" : "Create an account"}
-        </button>
+      {/* Invite-only footer note */}
+      <div className="text-left text-xs text-muted-foreground leading-relaxed">
+        Access to NxtGen Academy is by invitation only. Check your email for an
+        academy invite link or contact your program administrator.
       </div>
     </div>
   );
