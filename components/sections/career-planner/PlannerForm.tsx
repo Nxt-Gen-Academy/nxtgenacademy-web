@@ -99,7 +99,7 @@ export default function PlannerForm({
                   variant={isActive ? "default" : "outline"}
                   onClick={() => onExpChange(idx)}
                   aria-pressed={isActive}
-                  className={`py-3 px-2 h-auto rounded-xl text-xs sm:text-sm font-medium transition-all text-center cursor-pointer ${
+                  className={`py-3 px-2 h-auto text-xs sm:text-sm font-medium transition-all text-center cursor-pointer ${
                     isActive
                       ? "bg-primary text-primary-foreground shadow-sm"
                       : "bg-background text-muted-foreground border-border/80 hover:text-foreground hover:border-primary/40"
@@ -116,7 +116,7 @@ export default function PlannerForm({
       <div>
         <Button
           type="submit"
-          className="w-full py-4 px-6 h-auto rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-medium text-sm sm:text-base shadow-lg shadow-primary/25 hover:shadow-primary/40 transition-all duration-300 hover:-translate-y-0.5 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
+          className="w-full py-4 px-6 h-auto bg-primary hover:bg-primary/90 text-primary-foreground font-medium text-sm sm:text-base transition-all duration-300 hover:-translate-y-0.5 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
         >
           <span>Get My Personalized Roadmap</span>
           <ArrowRight className="h-4 w-4" />

@@ -28,7 +28,7 @@ export default function EnquirySuccessState({
         type="button"
         onClick={onReset}
         variant="outline"
-        className="mt-2 rounded-xl text-xs cursor-pointer"
+        className="mt-2 text-xs cursor-pointer"
       >
         Submit another enquiry
       </Button>
