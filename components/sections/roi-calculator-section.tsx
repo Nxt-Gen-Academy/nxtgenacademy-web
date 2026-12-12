@@ -5,6 +5,7 @@ import { TrendingUp, BadgeCheck, ArrowRight, Sparkles } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import ScrollReveal from "@/app/components/ScrollReveal";
 import { WordStaggerHeading } from "@/components/ui/WordStaggerHeading";
+import { useSignupDialog } from "@/app/components/SignupDialogProvider";
 
 const TRACKS = [
   { id: "ba", name: "Business Analytics with Gen AI", range: "45–65%", hike: 0.55 },
@@ -80,8 +81,10 @@ export default function ROICalculatorSection() {
     setDisplayVal(0);
   }
 
+  const { openSignupDialog } = useSignupDialog();
+
   const handleOpenSignup = () => {
-    window.dispatchEvent(new CustomEvent("open-signup-dialog"));
+    openSignupDialog();
   };
 
   return (

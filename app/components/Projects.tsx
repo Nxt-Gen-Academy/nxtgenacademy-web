@@ -3,6 +3,7 @@
 import React from "react";
 import { Landmark, Sparkles, LayoutGrid, ArrowRight, Bot } from "lucide-react";
 import ScrollReveal from "./ScrollReveal";
+import { useSignupDialog } from "./SignupDialogProvider";
 
 interface ProjectItem {
   id: string;
@@ -41,10 +42,9 @@ const projectsData: ProjectItem[] = [
 ];
 
 export default function Projects() {
+  const { openSignupDialog } = useSignupDialog();
   const handleOpenProject = (projectTitle: string) => {
-    window.dispatchEvent(
-      new CustomEvent("open-signup-dialog", { detail: { program: `Project: ${projectTitle}` } }),
-    );
+    openSignupDialog(`Project: ${projectTitle}`);
   };
 
   return (

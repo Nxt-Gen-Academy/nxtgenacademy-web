@@ -3,6 +3,7 @@
 import React from "react";
 import { ArrowRight, BarChart3, Boxes, Database, Sparkles } from "lucide-react";
 import ScrollReveal from "./ScrollReveal";
+import { useSignupDialog } from "./SignupDialogProvider";
 
 interface ProgramItem {
   id: string;
@@ -40,10 +41,9 @@ const programsData: ProgramItem[] = [
 ];
 
 export default function Programs() {
+  const { openSignupDialog } = useSignupDialog();
   const handleOpenProgram = (programTitle: string) => {
-    window.dispatchEvent(
-      new CustomEvent("open-signup-dialog", { detail: { program: programTitle } }),
-    );
+    openSignupDialog(programTitle);
   };
 
   return (
