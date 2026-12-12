@@ -526,7 +526,7 @@ export default function CareerChatPage() {
           </div>
           <Link
             href="/dashboard"
-            className={cn(buttonVariants(), "rounded-xl gap-2")}
+            className={cn(buttonVariants(), "gap-2")}
           >
             <ClipboardCheck className="h-4 w-4" />
             Start Career Assessment

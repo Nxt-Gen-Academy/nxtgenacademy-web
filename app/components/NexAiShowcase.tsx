@@ -112,7 +112,7 @@ export default function NexAiShowcase() {
                   href={isSignedIn ? "/dashboard" : "/login"}
                   className={cn(
                     buttonVariants({ size: "lg" }),
-                    "w-full rounded-full h-12 text-sm font-semibold gap-2 shadow-md shadow-primary/20"
+                    "w-full h-12 text-sm font-semibold gap-2"
                   )}
                 >
                   {isSignedIn ? (

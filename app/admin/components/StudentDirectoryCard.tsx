@@ -151,7 +151,7 @@ export default function StudentDirectoryCard({
                         size="sm"
                         disabled={isUpdating}
                         onClick={() => handleToggleStatus(row)}
-                        className="h-8 rounded-lg text-xs cursor-pointer"
+                        className="h-8 text-xs cursor-pointer"
                       >
                         {isUpdating ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" />

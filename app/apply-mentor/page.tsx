@@ -278,20 +278,23 @@ export default function ApplyMentorPage() {
 
             {/* Action Buttons (Matching Public.com Hero Buttons) */}
             <motion.div variants={itemVariants} className="flex flex-wrap items-center gap-3.5 mb-10">
-              <button
+              <Button
+                type="button"
                 onClick={scrollToApply}
-                className="group inline-flex items-center justify-center gap-2.5 rounded-full px-8 py-3.5 font-semibold text-sm bg-primary text-primary-foreground shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/35 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer active:scale-[0.98]"
+                className="group px-8 py-3.5 h-auto font-semibold text-sm bg-primary text-primary-foreground hover:bg-primary/90 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer active:scale-[0.98]"
               >
                 <span>Apply as Mentor</span>
-                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-              </button>
+                <ArrowRight className="h-4 w-4 ml-1.5 transition-transform duration-200 group-hover:translate-x-1" />
+              </Button>
 
-              <button
+              <Button
+                type="button"
+                variant="outline"
                 onClick={scrollToPerks}
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-border/90 hover:border-primary/50 bg-card hover:bg-muted text-foreground px-7 py-3.5 text-sm font-semibold shadow-xs transition-all duration-200 hover:-translate-y-0.5 cursor-pointer active:scale-[0.98]"
+                className="border-border/90 hover:border-primary/50 bg-card hover:bg-muted text-foreground px-7 py-3.5 h-auto text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 cursor-pointer active:scale-[0.98]"
               >
                 <span>Explore Perks</span>
-              </button>
+              </Button>
             </motion.div>
 
             {/* Mentor Social Proof Counter */}
@@ -321,7 +324,7 @@ export default function ApplyMentorPage() {
             id="apply-form"
             className="lg:col-span-6 xl:col-span-6 relative w-full z-10 my-4 lg:my-0"
           >
-            <div className="w-full p-6 sm:p-8 rounded-3xl bg-card/95 backdrop-blur-xl border border-white/80 dark:border-border/80 shadow-[0_20px_60px_rgba(0,0,0,0.12)]">
+            <div className="w-full p-6 sm:p-8 rounded-2xl bg-card/95 backdrop-blur-xl border border-border/80 shadow-lg">
               {/* Form Card Header */}
               <div className="mb-5 sm:mb-6">
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-primary/25 bg-primary/10 text-xs font-semibold text-primary mb-2.5">
@@ -464,7 +467,7 @@ export default function ApplyMentorPage() {
                   <Button
                     type="submit"
                     disabled={mutation.isPending}
-                    className="w-full rounded-full h-11 font-semibold text-sm sm:text-base bg-primary text-primary-foreground hover:bg-primary/95 transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-primary/25 hover:shadow-primary/35"
+                    className="w-full h-11 font-semibold text-sm sm:text-base bg-primary text-primary-foreground hover:bg-primary/95 transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer"
                   >
                     {mutation.isPending ? (
                       <>
@@ -515,7 +518,7 @@ export default function ApplyMentorPage() {
               return (
                 <div
                   key={idx}
-                  className="card-hover-primary group relative rounded-3xl p-6 sm:p-7 flex flex-col justify-between min-h-[300px] sm:min-h-[320px] cursor-pointer bg-card text-foreground border border-border/80 shadow-xs"
+                  className="card-hover-primary group relative rounded-2xl p-6 sm:p-7 flex flex-col justify-between min-h-[300px] sm:min-h-[320px] cursor-pointer bg-card text-foreground border border-border/80 shadow-xs"
                 >
                   {/* Top Row: Icon & Circular Action Arrow */}
                   <div>
@@ -588,7 +591,7 @@ export default function ApplyMentorPage() {
                     backfaceVisibility: "hidden",
                     WebkitBackfaceVisibility: "hidden"
                   }}
-                  className={`flex-1 group relative rounded-3xl border border-border bg-card hover:bg-card/90 ${step.borderClass} transition-all duration-500 overflow-hidden shadow-sm flex flex-col p-6`}
+                  className={`flex-1 group relative rounded-2xl border border-border bg-card hover:bg-card/90 ${step.borderClass} transition-all duration-500 overflow-hidden shadow-sm flex flex-col p-6`}
                 >
                   {/* Subtle top/left gradient glow */}
                   <div className={`absolute inset-0 bg-gradient-to-br ${step.glowClass} via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none`} />
@@ -667,7 +670,7 @@ export default function ApplyMentorPage() {
                   backfaceVisibility: "hidden",
                   WebkitBackfaceVisibility: "hidden"
                 }}
-                className={`group relative p-8 sm:p-10 rounded-[32px] border border-border bg-card hover:bg-card/90 ${t.borderClass} transition-all duration-500 flex flex-col h-full shadow-sm overflow-hidden`}
+                className={`group relative p-8 sm:p-10 rounded-2xl border border-border bg-card hover:bg-card/90 ${t.borderClass} transition-all duration-500 flex flex-col h-full shadow-sm overflow-hidden`}
               >
                 {/* Dynamic Inside Glow on Hover */}
                 <div className={`absolute inset-0 bg-gradient-to-br ${t.glowClass} via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none`} />

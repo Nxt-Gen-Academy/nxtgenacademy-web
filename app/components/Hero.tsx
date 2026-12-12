@@ -9,6 +9,7 @@ import {
   Briefcase,
   Sparkles,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import SignUpForm from "./SignUpForm";
 import { useAuthSession } from "@/lib/use-auth-session";
@@ -133,13 +134,14 @@ export default function Hero() {
             {/* CTA Button */}
             <ScrollReveal direction="up" delay={200}>
               <div className="mt-8 sm:mt-9 flex flex-wrap items-center gap-4">
-                <button
+                <Button
+                  type="button"
                   onClick={handleOpenExplore}
-                  className="group relative overflow-hidden inline-flex items-center justify-center gap-2.5 rounded-full px-7 py-3.5 font-semibold text-sm bg-primary text-primary-foreground shadow-lg shadow-primary/30 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-[0_8px_25px_rgba(27,91,214,0.5)] cursor-pointer active:scale-[0.98]"
+                  className="group relative overflow-hidden px-7 py-3.5 h-auto font-semibold text-sm bg-primary text-primary-foreground transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-primary/90 cursor-pointer active:scale-[0.98]"
                 >
                   <span>Explore Programs</span>
-                  <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-                </button>
+                  <ArrowRight className="h-4 w-4 ml-1.5 transition-transform duration-200 group-hover:translate-x-1" />
+                </Button>
               </div>
             </ScrollReveal>
 

@@ -152,17 +152,19 @@ function ChipTagInput({
           <Badge
             key={item}
             variant="secondary"
-            className="rounded-md bg-background text-foreground border border-border/80 px-2 py-0.5 text-xs font-medium flex items-center gap-1.5"
+            className="rounded-full bg-background text-foreground border border-border/80 px-2.5 py-0.5 text-xs font-medium flex items-center gap-1.5"
           >
             <span>{item}</span>
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon-sm"
               onClick={() => onRemove(item)}
               aria-label={`Remove ${item}`}
-              className="text-muted-foreground hover:text-foreground cursor-pointer"
+              className="h-4 w-4 p-0 text-muted-foreground hover:text-foreground hover:bg-transparent cursor-pointer"
             >
               <X className="h-3 w-3" />
-            </button>
+            </Button>
           </Badge>
         ))}
 
@@ -369,10 +371,11 @@ export default function CareerAssessmentWizard({
                   key={item.number}
                   className="flex items-center gap-2.5 min-w-fit"
                 >
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
                     onClick={() => setStep(item.number)}
-                    className="flex items-center gap-2 text-left cursor-pointer group"
+                    className="h-auto p-0 hover:bg-transparent flex items-center gap-2 text-left cursor-pointer group"
                   >
                     <span
                       className={cn(
@@ -398,7 +401,7 @@ export default function CareerAssessmentWizard({
                     >
                       {item.title}
                     </span>
-                  </button>
+                  </Button>
                   {idx < STEPS.length - 1 && (
                     <span className="text-border hidden sm:inline">/</span>
                   )}
@@ -658,7 +661,7 @@ export default function CareerAssessmentWizard({
               variant="ghost"
               size="sm"
               onClick={() => setStep(1)}
-              className="rounded-lg text-xs text-muted-foreground hover:text-foreground gap-1.5 cursor-pointer"
+              className="text-xs text-muted-foreground hover:text-foreground gap-1.5 cursor-pointer"
             >
               <Pencil className="h-3.5 w-3.5" />
               Edit Details
@@ -752,7 +755,7 @@ export default function CareerAssessmentWizard({
                   <Badge
                     key={s}
                     variant="secondary"
-                    className="rounded-md font-normal text-xs"
+                    className="rounded-full font-normal text-xs"
                   >
                     {s}
                   </Badge>
@@ -770,7 +773,7 @@ export default function CareerAssessmentWizard({
                   <Badge
                     key={interest}
                     variant="outline"
-                    className="rounded-md font-normal text-xs bg-background"
+                    className="rounded-full font-normal text-xs bg-background"
                   >
                     {interest}
                   </Badge>
@@ -800,7 +803,7 @@ export default function CareerAssessmentWizard({
           variant="outline"
           disabled={step === 1}
           onClick={() => setStep((s) => (s > 1 ? ((s - 1) as 1 | 2) : s))}
-          className="rounded-lg h-10 px-4 text-sm cursor-pointer"
+          className="h-10 px-4 text-sm cursor-pointer"
         >
           <ArrowLeft className="h-4 w-4 mr-1.5" />
           Previous
@@ -811,7 +814,7 @@ export default function CareerAssessmentWizard({
             <Button
               type="button"
               onClick={handleNextStep}
-              className="rounded-lg h-10 px-5 bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-semibold cursor-pointer"
+              className="h-10 px-5 bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-semibold cursor-pointer"
             >
               <span>
                 {step === 1
@@ -825,7 +828,7 @@ export default function CareerAssessmentWizard({
               type="button"
               disabled={isSubmitting}
               onClick={handleGenerate}
-              className="rounded-lg h-10 px-5 bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-medium cursor-pointer"
+              className="h-10 px-5 bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-medium cursor-pointer"
             >
               {isSubmitting ? (
                 <>

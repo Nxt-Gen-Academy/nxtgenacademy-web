@@ -139,7 +139,7 @@ export default function CareerReportsPage() {
               type="button"
               variant="outline"
               onClick={() => setDeleteDialogOpen(true)}
-              className="rounded-xl gap-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive hover:border-destructive/40 transition-colors cursor-pointer"
+              className="gap-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive hover:border-destructive/40 transition-colors cursor-pointer"
             >
               <Trash2 className="h-4 w-4" />
               Delete Assessment
@@ -147,7 +147,7 @@ export default function CareerReportsPage() {
           )}
           <Link
             href="/dashboard"
-            className={cn(buttonVariants(), "rounded-xl gap-1.5")}
+            className={cn(buttonVariants(), "gap-1.5")}
           >
             <Plus className="h-4 w-4" />
             New Assessment
@@ -173,14 +173,15 @@ export default function CareerReportsPage() {
                 {reports.map((item) => {
                   const isActive = item.id === activeReport.id;
                   return (
-                    <button
+                    <Button
                       key={item.id}
                       type="button"
+                      variant="outline"
                       onClick={() => setSelectedId(item.id)}
                       className={cn(
-                        "inline-flex items-center gap-2.5 rounded-xl border px-3.5 py-2 text-left transition-all cursor-pointer",
+                        "h-auto inline-flex items-center gap-2.5 border px-3.5 py-2 text-left transition-all cursor-pointer",
                         isActive
-                          ? "border-primary bg-primary/[0.06] text-foreground shadow-2xs"
+                          ? "border-primary bg-primary/[0.06] text-foreground"
                           : "border-border/80 bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground"
                       )}
                     >
@@ -205,7 +206,7 @@ export default function CareerReportsPage() {
                       >
                         {item.readinessScore}/100
                       </Badge>
-                    </button>
+                    </Button>
                   );
                 })}
               </div>
@@ -237,7 +238,7 @@ export default function CareerReportsPage() {
           </div>
           <Link
             href="/dashboard"
-            className={cn(buttonVariants(), "rounded-xl gap-1.5")}
+            className={cn(buttonVariants(), "gap-1.5")}
           >
             <Sparkles className="h-4 w-4" />
             Start Career Assessment
@@ -273,7 +274,7 @@ export default function CareerReportsPage() {
               variant="outline"
               disabled={isDeleting}
               onClick={() => setDeleteDialogOpen(false)}
-              className="rounded-xl cursor-pointer"
+              className="cursor-pointer"
             >
               Cancel
             </Button>
@@ -282,7 +283,7 @@ export default function CareerReportsPage() {
               variant="destructive"
               disabled={isDeleting}
               onClick={handleDeleteAssessment}
-              className="rounded-xl gap-1.5 cursor-pointer"
+              className="gap-1.5 cursor-pointer"
             >
               {isDeleting ? (
                 <>

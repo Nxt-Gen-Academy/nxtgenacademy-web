@@ -199,7 +199,7 @@ export default function SetPasswordForm({ email }: { email: string }) {
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="w-auto h-11 px-6 rounded-xl bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 shadow-md shadow-primary/20 cursor-pointer"
+              className="w-auto h-11 px-6 bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 cursor-pointer"
             >
               {isSubmitting ? (
                 <>

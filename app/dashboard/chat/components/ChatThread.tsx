@@ -273,7 +273,7 @@ export default function ChatThread({
                   size="sm"
                   variant="outline"
                   onClick={onRetryLast}
-                  className="h-7 rounded-lg text-xs border-destructive/30 text-destructive hover:bg-destructive/10 cursor-pointer shrink-0"
+                  className="h-7 text-xs border-destructive/30 text-destructive hover:bg-destructive/10 cursor-pointer shrink-0"
                 >
                   Retry
                 </Button>

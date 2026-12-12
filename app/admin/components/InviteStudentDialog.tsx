@@ -93,7 +93,7 @@ export default function InviteStudentDialog() {
           <Button
             type="button"
             size="sm"
-            className="h-9 rounded-xl bg-primary text-primary-foreground font-medium text-xs hover:bg-primary/90 shadow-sm cursor-pointer"
+            className="h-9 bg-primary text-primary-foreground font-medium text-xs hover:bg-primary/90 cursor-pointer"
           />
         }
       >
@@ -173,7 +173,7 @@ export default function InviteStudentDialog() {
                 size="sm"
                 onClick={() => setOpen(false)}
                 disabled={isSubmitting}
-                className="h-9 rounded-xl text-xs cursor-pointer"
+                className="h-9 text-xs cursor-pointer"
               >
                 Cancel
               </Button>
@@ -181,7 +181,7 @@ export default function InviteStudentDialog() {
                 type="submit"
                 size="sm"
                 disabled={isSubmitting}
-                className="h-9 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 cursor-pointer"
+                className="h-9 bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 cursor-pointer"
               >
                 {isSubmitting ? (
                   <>

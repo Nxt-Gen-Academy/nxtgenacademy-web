@@ -164,7 +164,7 @@ function SignInFormFields({
         <Button
           type="submit"
           disabled={isSubmitting}
-          className="w-full h-11 rounded-xl bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 shadow-md shadow-primary/20 cursor-pointer mt-2"
+          className="w-full h-11 bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 cursor-pointer mt-2"
         >
           {isSubmitting ? (
             <>
@@ -273,7 +273,7 @@ export default function AuthForm({
                 size="sm"
                 onClick={handleSignOut}
                 disabled={isSigningOut}
-                className="h-8 rounded-lg text-xs cursor-pointer"
+                className="h-8 text-xs cursor-pointer"
               >
                 {isSigningOut ? "Signing out..." : "Sign out & switch account"}
               </Button>

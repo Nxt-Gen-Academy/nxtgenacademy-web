@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { Laptop, Layers, Users, Briefcase, ChevronRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import ScrollReveal from "./ScrollReveal";
 import { WordStaggerHeading } from "@/components/ui/WordStaggerHeading";
 
@@ -53,14 +54,14 @@ export default function FinalCTA() {
                     />
                     
                     {/* Primary Apply Now Button below Logo */}
-                    <button
+                    <Button
                       type="button"
                       onClick={handleOpenSignup}
-                      className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold bg-primary text-primary-foreground shadow-md shadow-primary/20 transition-colors duration-200 hover:bg-primary/90 cursor-pointer active:scale-[0.98]"
+                      className="w-full px-4 py-2 sm:py-2.5 h-auto text-xs sm:text-sm font-semibold bg-primary text-primary-foreground transition-colors duration-200 hover:bg-primary/90 cursor-pointer active:scale-[0.98]"
                     >
                       <span>Apply Now</span>
-                      <ChevronRight className="h-3.5 w-3.5" />
-                    </button>
+                      <ChevronRight className="h-3.5 w-3.5 ml-1" />
+                    </Button>
                   </div>
 
                   <div className="hidden md:block w-px h-24 lg:h-32 bg-border shrink-0" />

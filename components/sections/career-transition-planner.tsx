@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { WordStaggerHeading } from "@/components/ui/WordStaggerHeading";
 import ScrollReveal from "@/app/components/ScrollReveal";
 import { 
@@ -134,10 +135,6 @@ export default function CareerTransitionPlanner() {
   return (
     <section id="planner" className="py-16 md:py-24 relative overflow-hidden bg-background">
       {/* Background Lighting Accents */}
-      <div className="absolute inset-0 grid-pattern opacity-10 pointer-events-none [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_75%)]" />
-      <div className="absolute top-[20%] left-[-10%] w-[500px] h-[500px] bg-primary/10 rounded-full blur-[150px] -z-10 pointer-events-none" />
-      <div className="absolute bottom-[20%] right-[-10%] w-[500px] h-[500px] bg-sky-500/10 rounded-full blur-[150px] -z-10 pointer-events-none" />
-
       <div className="section-divider" />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 relative z-10">
@@ -168,7 +165,7 @@ export default function CareerTransitionPlanner() {
 
         {/* ── Planner Panel Card ── */}
         <ScrollReveal direction="up" delay={250}>
-          <div className="card-premium rounded-3xl p-6 sm:p-8 lg:p-10 border border-border/80 bg-card/95 shadow-xl shadow-primary/5 backdrop-blur-md">
+          <div className="card-premium rounded-2xl p-6 sm:p-8 lg:p-10 border border-border/80 bg-card">
             <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
               
               {/* Left Column: Form Controls */}
@@ -245,19 +242,20 @@ export default function CareerTransitionPlanner() {
                       {["0 – 2 Years", "3 – 5 Years", "5+ Years"].map((label, idx) => {
                         const isActive = expIndex === idx;
                         return (
-                          <button
+                          <Button
                             key={label}
                             type="button"
+                            variant={isActive ? "default" : "outline"}
                             onClick={() => handleExpChange(idx)}
                             aria-pressed={isActive}
-                            className={`py-3 px-2 rounded-2xl text-xs sm:text-sm font-medium border transition-all text-center cursor-pointer ${
+                            className={`py-3 px-2 h-auto text-xs sm:text-sm font-medium transition-all text-center cursor-pointer ${
                               isActive
-                                ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                                ? "bg-primary text-primary-foreground"
                                 : "bg-background text-muted-foreground border-border/80 hover:text-foreground hover:border-primary/40"
                             }`}
                           >
                             {label}
-                          </button>
+                          </Button>
                         );
                       })}
                     </div>
@@ -267,13 +265,13 @@ export default function CareerTransitionPlanner() {
 
                 {/* Submit CTA */}
                 <div>
-                  <button
+                  <Button
                     type="submit"
-                    className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-primary to-blue-600 hover:from-primary/95 hover:to-blue-700 text-white font-medium text-sm sm:text-base shadow-lg shadow-primary/25 hover:shadow-primary/40 transition-all duration-300 hover:-translate-y-0.5 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
+                    className="w-full py-4 px-6 h-auto bg-primary hover:bg-primary/90 text-primary-foreground font-medium text-sm sm:text-base transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
                   >
-                    <span>✨ Get My Personalized Roadmap</span>
+                    <span>Get My Personalized Roadmap</span>
                     <ArrowRight className="h-4 w-4" />
-                  </button>
+                  </Button>
 
                   {errorMessage && (
                     <div className="text-destructive text-xs sm:text-sm font-medium mt-3" role="alert">
@@ -283,8 +281,7 @@ export default function CareerTransitionPlanner() {
                 </div>
               </form>
 
-              {/* Right Column: Dynamic Personalized Roadmap Display */}
-              <div className="lg:col-span-7 bg-muted/40 dark:bg-card/60 border border-border/70 rounded-3xl p-6 sm:p-8 relative">
+              <div className="lg:col-span-7 bg-muted/40 dark:bg-card/60 border border-border/70 rounded-2xl p-6 sm:p-8 relative">
                 
                 {/* Roadmap Header Badge */}
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -303,7 +300,7 @@ export default function CareerTransitionPlanner() {
                   <span className="text-primary font-medium">→ {targetGoal}</span>
                 </h3>
                 <p className="text-xs sm:text-sm text-muted-foreground mb-6">
-                  📈 Higher Impact Roles &nbsp;|&nbsp; Better Earning Potential
+                  Higher Impact Roles &nbsp;|&nbsp; Better Earning Potential
                 </p>
 
                 {/* Roadmap Info Items */}

@@ -175,7 +175,7 @@ export default function DashboardOverview({
               <Button
                 type="button"
                 onClick={onStartAssessment}
-                className="rounded-xl bg-white text-primary hover:bg-white/90 font-medium gap-2 shadow-xs cursor-pointer"
+                className="bg-white text-primary hover:bg-white/90 font-medium gap-2 cursor-pointer"
               >
                 {latestReport
                   ? "Start / Retake Career Assessment"
@@ -187,7 +187,7 @@ export default function DashboardOverview({
                 href="/dashboard/chat"
                 className={cn(
                   buttonVariants({ variant: "ghost" }),
-                  "rounded-xl bg-white/12 border border-white/20 text-white hover:bg-white/20 hover:text-white gap-1.5"
+                  "bg-white/12 border border-white/20 text-white hover:bg-white/20 hover:text-white gap-1.5"
                 )}
               >
                 <MessageSquare className="h-4 w-4 text-[#7dd3fc]" />
@@ -243,7 +243,7 @@ export default function DashboardOverview({
                 href="/dashboard/reports"
                 className={cn(
                   buttonVariants({ variant: "outline" }),
-                  "w-full rounded-xl justify-center gap-1.5"
+                  "w-full justify-center gap-1.5"
                 )}
               >
                 View Detailed Report
@@ -260,7 +260,7 @@ export default function DashboardOverview({
                 type="button"
                 variant="outline"
                 onClick={onStartAssessment}
-                className="w-full rounded-xl gap-1.5 cursor-pointer"
+                className="w-full gap-1.5 cursor-pointer"
               >
                 Complete Assessment
                 <ArrowRight className="h-4 w-4" />
@@ -396,7 +396,7 @@ export default function DashboardOverview({
                       {latestReport?.assessment?.industry && (
                         <Badge
                           variant="secondary"
-                          className="rounded-md text-[11px] font-normal"
+                          className="rounded-full text-[11px] font-normal"
                         >
                           {latestReport.assessment.industry}
                         </Badge>
@@ -404,7 +404,7 @@ export default function DashboardOverview({
                       {latestReport?.assessment?.targetTimelineMonths && (
                         <Badge
                           variant="secondary"
-                          className="rounded-md text-[11px] font-normal"
+                          className="rounded-full text-[11px] font-normal"
                         >
                           {latestReport.assessment.targetTimelineMonths} Months
                         </Badge>

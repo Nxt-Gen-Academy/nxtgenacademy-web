@@ -4,7 +4,14 @@ import { useState, useEffect } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { useAuthSession } from "@/lib/use-auth-session";
 
 export default function Nav() {
@@ -91,7 +98,7 @@ export default function Nav() {
               <div className="hidden lg:flex items-center gap-3">
                 <Link
                   href="/apply-mentor"
-                  className={`${buttonVariants({ variant: "ghost" })} rounded-xl px-4 py-2 h-auto text-sm font-medium transition-all ${
+                  className={`${buttonVariants({ variant: "ghost" })} px-4 py-2 h-auto text-sm font-medium transition-all ${
                     isScrolled
                       ? "text-muted-foreground hover:text-foreground hover:bg-muted"
                       : "text-blue-100/85 hover:text-white hover:bg-white/10"
@@ -102,7 +109,7 @@ export default function Nav() {
                 {session?.user ? (
                   <Link
                     href="/dashboard"
-                    className={`inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-medium border transition-all ${
+                    className={`${buttonVariants({ variant: "outline" })} px-4 py-2 h-auto text-sm font-medium transition-all ${
                       isScrolled
                         ? "border-border/80 bg-background text-foreground hover:bg-primary hover:text-primary-foreground hover:border-primary"
                         : "border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white"
@@ -113,7 +120,7 @@ export default function Nav() {
                 ) : (
                   <Link
                     href="/login"
-                    className={`inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-medium transition-all ${
+                    className={`${buttonVariants({ variant: "ghost" })} px-4 py-2 h-auto text-sm font-medium transition-all ${
                       isScrolled
                         ? "text-foreground hover:text-foreground hover:bg-muted"
                         : "text-white/90 hover:text-white hover:bg-white/15"
@@ -122,78 +129,94 @@ export default function Nav() {
                     Login
                   </Link>
                 )}
-                <button
+                <Button
+                  type="button"
                   onClick={() => window.dispatchEvent(new CustomEvent("open-signup-dialog"))}
-                  className={`${buttonVariants()} rounded-xl bg-primary text-primary-foreground px-4.5 py-2 h-auto text-sm font-semibold hover:bg-primary/90 shadow-md shadow-primary/30 transition-all group/button border-0 cursor-pointer`}
+                  className="bg-primary text-primary-foreground px-4.5 py-2 h-auto text-sm font-semibold hover:bg-primary/90 transition-all group/button cursor-pointer"
                 >
                   Apply{" "}
                   <ArrowUpRight className="h-4 w-4 ml-1 group-hover/button:rotate-45 transition-transform" />
-                </button>
+                </Button>
               </div>
-              
-              <button 
-                className={`lg:hidden p-2 transition-colors ${isScrolled ? "text-foreground" : "text-white"}`}
-                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                aria-label="Toggle mobile menu"
-              >
-                {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-              </button>
+
+              <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
+                <SheetTrigger
+                  render={
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Toggle mobile menu"
+                      className={`lg:hidden cursor-pointer ${
+                        isScrolled
+                          ? "text-foreground hover:bg-muted"
+                          : "text-white hover:bg-white/15 hover:text-white"
+                      }`}
+                    />
+                  }
+                >
+                  <Menu className="h-6 w-6" />
+                </SheetTrigger>
+                <SheetContent side="right" className="w-full sm:max-w-sm p-6">
+                  <SheetHeader className="p-0 pb-4 border-b border-border/60 text-left">
+                    <SheetTitle className="font-heading text-lg font-semibold">
+                      NxtGen Academy
+                    </SheetTitle>
+                  </SheetHeader>
+                  <nav className="mt-6 flex flex-col gap-4 text-base font-medium">
+                    {session?.user && (
+                      <Link
+                        href="/dashboard"
+                        className="border-b border-border/50 pb-3 text-primary font-semibold"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                      >
+                        Go to Dashboard
+                      </Link>
+                    )}
+                    {navLinks.map((link) => (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        className="border-b border-border/50 pb-3 text-foreground/80 hover:text-primary transition-colors"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                      >
+                        {link.label}
+                      </Link>
+                    ))}
+                    <Link
+                      href="/apply-mentor"
+                      className="border-b border-border/50 pb-3 text-foreground/80 hover:text-primary transition-colors"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                    >
+                      Apply as Mentor
+                    </Link>
+                    {!session?.user && (
+                      <Link
+                        href="/login"
+                        className="border-b border-border/50 pb-3 text-foreground/80 hover:text-primary transition-colors"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                      >
+                        Login
+                      </Link>
+                    )}
+                    <Button
+                      type="button"
+                      size="lg"
+                      className="mt-2 w-full cursor-pointer"
+                      onClick={() => {
+                        setIsMobileMenuOpen(false);
+                        window.dispatchEvent(new CustomEvent("open-signup-dialog"));
+                      }}
+                    >
+                      Apply Now
+                    </Button>
+                  </nav>
+                </SheetContent>
+              </Sheet>
             </div>
           </div>
         </div>
       </header>
-
-      {/* Mobile Menu Overlay */}
-      {isMobileMenuOpen && (
-        <div className="fixed inset-0 z-40 bg-background/95 backdrop-blur-md pt-24 px-6 lg:hidden">
-          <nav className="flex flex-col gap-6 text-lg font-medium">
-            {session?.user && (
-              <Link 
-                href="/dashboard" 
-                className="border-b border-border/50 pb-4 text-primary font-semibold hover:text-primary-foreground transition-colors"
-                onClick={() => setIsMobileMenuOpen(false)}
-              >
-                Go to Dashboard
-              </Link>
-            )}
-            {navLinks.map((link) => (
-              <Link 
-                key={link.href}
-                href={link.href} 
-                className="border-b border-border/50 pb-4 text-foreground/80 hover:text-primary transition-colors"
-                onClick={() => setIsMobileMenuOpen(false)}
-              >
-                {link.label}
-              </Link>
-            ))}
-            <Link 
-              href="/apply-mentor" 
-              className="border-b border-border/50 pb-4 text-foreground/80 hover:text-primary transition-colors"
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
-              Apply as Mentor
-            </Link>
-            {!session?.user && (
-              <Link
-                href="/login"
-                className="border-b border-border/50 pb-4 text-foreground/80 hover:text-primary transition-colors"
-                onClick={() => setIsMobileMenuOpen(false)}
-              >
-                Login
-              </Link>
-            )}
-            <button
-              className={`${buttonVariants({ size: "lg" })} mt-4 w-full rounded-xl cursor-pointer`}
-              onClick={() => {
-                setIsMobileMenuOpen(false);
-                window.dispatchEvent(new CustomEvent("open-signup-dialog"));
-              }}
-            >
-              Apply Now
-            </button>
-          </nav>
-        </div>
-      )}
     </>
   );
 }
