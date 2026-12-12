@@ -1,5 +1,3 @@
-"use client";
-
 import Image from "next/image";
 import SectionHeading from "./SectionHeading";
 import ScrollReveal from "./ScrollReveal";
