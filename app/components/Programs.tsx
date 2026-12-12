@@ -53,8 +53,6 @@ export default function Programs() {
     >
       {/* Background Lighting Accents */}
       <div className="absolute inset-0 grid-pattern opacity-10 pointer-events-none [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_75%)]" />
-      <div className="absolute top-1/2 left-[-8%] w-[500px] h-[500px] bg-primary/8 rounded-full blur-[140px] -z-10 pointer-events-none -translate-y-1/2" />
-      <div className="absolute top-1/2 right-[-8%] w-[500px] h-[500px] bg-sky-500/8 rounded-full blur-[140px] -z-10 pointer-events-none -translate-y-1/2" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* ── Split Layout: Left Info + Right 3-Cards Row ── */}
