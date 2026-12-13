@@ -1,7 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import {
+  useBulkToggleStudentStatusMutation,
+  useToggleStudentStatusMutation,
+} from "../hooks/useAdminQueries";
 import {
   flexRender,
   getCoreRowModel,
@@ -97,7 +100,6 @@ export default function StudentDataTable({
   searchQuery: string;
   onSearchChange: (value: string) => void;
 }) {
-  const router = useRouter();
   const [roleFilter, setRoleFilter] = useState<"all" | "student" | "admin">(
     "all"
   );
@@ -107,10 +109,12 @@ export default function StudentDataTable({
   const [sorting, setSorting] = useState<SortingState>([]);
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   const [updatingId, setUpdatingId] = useState<string | null>(null);
-  const [isBulkUpdating, setIsBulkUpdating] = useState(false);
   const [inspectedUser, setInspectedUser] = useState<AdminStudentRow | null>(
     null
   );
+  const toggleStatusMutation = useToggleStudentStatusMutation();
+  const bulkToggleStatusMutation = useBulkToggleStudentStatusMutation();
+  const isBulkUpdating = bulkToggleStatusMutation.isPending;
 
   const filteredData = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -134,25 +138,14 @@ export default function StudentDataTable({
     });
   }, [students, searchQuery, roleFilter, statusFilter]);
 
-  const updateStudentStatus = async (userId: string, nextActive: boolean) => {
-    const res = await fetch("/api/admin/students/status", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ userId, active: nextActive }),
-    });
-    const payload = (await res.json().catch(() => ({}))) as {
-      error?: string;
-    };
-    if (!res.ok) {
-      throw new Error(payload.error || "Could not update student status.");
-    }
-  };
-
   const handleToggleSingle = async (row: AdminStudentRow) => {
     setUpdatingId(row.userId);
     try {
       const nextActive = !row.active;
-      await updateStudentStatus(row.userId, nextActive);
+      await toggleStatusMutation.mutateAsync({
+        userId: row.userId,
+        active: nextActive,
+      });
       toast.success(
         nextActive
           ? `${row.fullName || row.email} reactivated.`
@@ -161,7 +154,6 @@ export default function StudentDataTable({
       if (inspectedUser?.userId === row.userId) {
         setInspectedUser({ ...row, active: nextActive });
       }
-      router.refresh();
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : "Could not update student status."
@@ -409,24 +401,21 @@ export default function StudentDataTable({
 
   const handleBulkStatus = async (nextActive: boolean) => {
     if (selectedRows.length === 0) return;
-    setIsBulkUpdating(true);
     try {
-      await Promise.all(
-        selectedRows.map((r) => updateStudentStatus(r.original.userId, nextActive))
-      );
+      await bulkToggleStatusMutation.mutateAsync({
+        userIds: selectedRows.map((r) => r.original.userId),
+        active: nextActive,
+      });
       toast.success(
         `${selectedRows.length} student${selectedRows.length > 1 ? "s" : ""} ${
           nextActive ? "reactivated" : "suspended"
         }.`
       );
       setRowSelection({});
-      router.refresh();
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : "Bulk status update failed."
       );
-    } finally {
-      setIsBulkUpdating(false);
     }
   };
 

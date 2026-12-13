@@ -1,9 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import { Loader2, Search, ShieldCheck, UserCheck, UserX } from "lucide-react";
 import { toast } from "sonner";
+
+import { useToggleStudentStatusMutation } from "../hooks/useAdminQueries";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -24,9 +25,9 @@ export default function StudentDirectoryCard({
   students: AdminStudentRow[];
   currentAdminId: string;
 }) {
-  const router = useRouter();
   const [query, setQuery] = useState("");
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const toggleStatusMutation = useToggleStudentStatusMutation();
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -42,29 +43,20 @@ export default function StudentDirectoryCard({
     setUpdatingId(row.userId);
     try {
       const nextActive = !row.active;
-      const res = await fetch("/api/admin/students/status", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId: row.userId, active: nextActive }),
+      await toggleStatusMutation.mutateAsync({
+        userId: row.userId,
+        active: nextActive,
       });
-
-      const payload = (await res.json().catch(() => ({}))) as {
-        error?: string;
-      };
-
-      if (!res.ok) {
-        toast.error(payload.error || "Could not update student status.");
-        return;
-      }
 
       toast.success(
         nextActive
           ? `${row.fullName || row.email} reactivated.`
           : `${row.fullName || row.email} suspended.`
       );
-      router.refresh();
-    } catch {
-      toast.error("Network error while updating student status.");
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not update student status."
+      );
     } finally {
       setUpdatingId(null);
     }
