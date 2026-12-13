@@ -7,7 +7,7 @@ import type { AppRole } from "@/lib/auth-constants";
 import type { AuthUser } from "@/lib/use-auth-session";
 import WorkspaceShell from "@/app/components/WorkspaceShell";
 import type { WorkspaceNavGroup } from "@/app/components/WorkspaceSidebar";
-import { DASHBOARD_NAV } from "./AppSidebar";
+import { DASHBOARD_NAV } from "./nav";
 
 interface DashboardShellProps {
   initialUser: AuthUser;

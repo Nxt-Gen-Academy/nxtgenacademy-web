@@ -3,7 +3,7 @@ create extension if not exists pgcrypto;
 -- 1. Role & activation state (source of truth for authorization)
 create table if not exists public.user_roles (
   user_id uuid primary key references auth.users(id) on delete cascade,
-  role text not null default 'student' check (role in ('student', 'admin')),
+  role text not null default 'student' check (role in ('student', 'user', 'admin')),
   active boolean not null default true,
   created_at timestamptz not null default now()
 );
@@ -98,3 +98,13 @@ create policy "Admin audit read"
   on public.admin_audit_log
   for select
   using (public.is_admin());
+
+-- 6. Table-level privileges required alongside RLS on fresh Supabase projects
+grant usage on schema public to anon, authenticated, service_role;
+grant select on public.user_roles to authenticated;
+grant all on public.user_roles to service_role;
+grant select, insert, update on public.profiles to authenticated;
+grant all on public.profiles to service_role;
+grant select on public.admin_audit_log to authenticated;
+grant all on public.admin_audit_log to service_role;
+grant usage, select on all sequences in schema public to service_role;

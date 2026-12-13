@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getServerAuthStatus } from "@/lib/auth-server";
 import { getAdminOverviewData } from "@/lib/admin-data";
-import AdminConsole from "@/app/admin/components/AdminConsole";
+import AdminConsole from "./components/AdminConsole";
 
 export const dynamic = "force-dynamic";
 
