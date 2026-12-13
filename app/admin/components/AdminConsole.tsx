@@ -1,20 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
 import {
-  ArrowLeft,
   Download,
   History,
+  Home,
   Search,
+  ShieldCheck,
   Users,
 } from "lucide-react";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import WorkspaceShell from "@/app/components/WorkspaceShell";
+import type { WorkspaceNavGroup } from "@/app/components/WorkspaceSidebar";
 import { useAdminOverviewQuery } from "../hooks/useAdminQueries";
 import AdminInsightsRail from "./AdminInsightsRail";
 import AuditLogCard from "./AuditLogCard";
@@ -69,196 +69,176 @@ export default function AdminConsole({
   const students = data.students;
   const logs = data.logs;
 
-  const adminInitials = (adminName || adminEmail || "AD")
-    .slice(0, 2)
-    .toUpperCase();
+  const groups: WorkspaceNavGroup[] = [
+    {
+      id: "admin-management",
+      label: "Admin Console",
+      items: [
+        {
+          id: "students",
+          label: "Students",
+          icon: Users,
+          onClick: () => setActiveTab("students"),
+          isActive: activeTab === "students",
+        },
+        {
+          id: "audit",
+          label: "Audit Log",
+          icon: History,
+          onClick: () => setActiveTab("audit"),
+          isActive: activeTab === "audit",
+        },
+      ],
+    },
+    {
+      id: "admin-workspace",
+      label: "Workspace",
+      items: [
+        {
+          id: "career-dashboard",
+          label: "Career Dashboard",
+          icon: Home,
+          href: "/dashboard/overview",
+          isActive: false,
+        },
+      ],
+    },
+  ];
+
+  const sidebarTopSlot = (
+    <div className="relative">
+      <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+      <Input
+        value={searchQuery}
+        onChange={(e) => {
+          setSearchQuery(e.target.value);
+          if (activeTab !== "students") setActiveTab("students");
+        }}
+        placeholder="Search students..."
+        className="h-8 rounded-lg border-border/80 bg-background pl-8 text-xs"
+      />
+    </div>
+  );
+
+  const sidebarFooterBanner = (
+    <div className="rounded-xl border border-border/80 bg-muted/35 p-3 space-y-1.5">
+      <div className="flex items-center justify-between">
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground">
+          <ShieldCheck className="h-3.5 w-3.5 text-primary shrink-0" />
+          Access Control
+        </span>
+        <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-background border border-border text-muted-foreground">
+          Admin
+        </span>
+      </div>
+      <p className="text-[11px] text-muted-foreground leading-relaxed">
+        Manage invited learners, account status, and immutable audit logs.
+      </p>
+    </div>
+  );
 
   return (
-    <div className="min-h-screen w-full bg-background text-foreground flex">
-      {/* Left Navigation Sidebar */}
-      <aside className="hidden lg:flex w-60 shrink-0 flex-col justify-between border-r border-border/80 bg-gray-50 p-4">
-        <div className="space-y-5">
-          <div className="flex items-center justify-between px-1">
-            <Link href="/" className="inline-flex items-center gap-2.5">
-              <Image
-                src="/logo.png"
-                alt="NxtGen Academy"
-                width={32}
-                height={32}
-                className="h-8 w-auto object-contain rounded-lg"
-              />
-              <span className="font-heading text-sm font-semibold tracking-tight">
-                NxtGen Admin
-              </span>
-            </Link>
-          </div>
-
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                if (activeTab !== "students") setActiveTab("students");
-              }}
-              placeholder="Search"
-              className="h-8 rounded-lg border-border/80 bg-background pl-8 text-xs"
-            />
-          </div>
-
-          <nav className="space-y-1">
-            <button
-              type="button"
-              onClick={() => setActiveTab("students")}
-              className={cn(
-                "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors cursor-pointer",
-                activeTab === "students"
-                  ? "bg-primary/10 text-primary"
-                  : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
-              )}
-            >
-              <Users className="h-4 w-4" />
-              Students
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("audit")}
-              className={cn(
-                "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors cursor-pointer",
-                activeTab === "audit"
-                  ? "bg-primary/10 text-primary"
-                  : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
-              )}
-            >
-              <History className="h-4 w-4" />
-              Audit Log
-            </button>
-            <Link
-              href="/dashboard"
-              className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-muted-foreground hover:bg-muted/60 hover:text-foreground transition-colors"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Back to Dashboard
-            </Link>
-          </nav>
-        </div>
-
-        <div className="flex items-center gap-2.5 border-t border-border/80 pt-3 px-1">
-          <Avatar className="h-8 w-8 border border-border">
-            {adminAvatarUrl && (
-              <AvatarImage src={adminAvatarUrl} alt={adminName} />
-            )}
-            <AvatarFallback className="bg-primary/10 text-primary text-xs font-semibold">
-              {adminInitials}
-            </AvatarFallback>
-          </Avatar>
-          <div className="min-w-0">
-            <p className="truncate text-xs font-medium text-foreground">
-              {adminName}
-            </p>
-            <p className="truncate text-[11px] text-muted-foreground">
-              {adminEmail}
-            </p>
-          </div>
-        </div>
-      </aside>
-
-      {/* Center Main Workspace */}
-      <main className="flex-1 min-w-0 flex flex-col">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/70 px-6 py-5">
-          <div>
-            <h1 className="font-heading text-2xl font-semibold tracking-tight text-foreground">
-              {activeTab === "students" ? "Students" : "Audit Log"}
-            </h1>
-            <p className="mt-0.5 text-xs text-muted-foreground lg:hidden">
-              {adminEmail}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Mobile view switcher */}
-            <div className="flex lg:hidden items-center gap-1 rounded-xl border border-border p-0.5">
-              <button
-                type="button"
-                onClick={() => setActiveTab("students")}
-                className={cn(
-                  "rounded-lg px-2.5 py-1 text-xs font-medium cursor-pointer",
-                  activeTab === "students"
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground"
-                )}
-              >
-                Students
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab("audit")}
-                className={cn(
-                  "rounded-lg px-2.5 py-1 text-xs font-medium cursor-pointer",
-                  activeTab === "audit"
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground"
-                )}
-              >
-                Audit Log
-              </button>
+    <WorkspaceShell
+      initialUser={{
+        id: currentAdminId,
+        name: adminName,
+        email: adminEmail,
+        image: adminAvatarUrl,
+      }}
+      groups={groups}
+      breadcrumbRootLabel="Admin Console"
+      breadcrumbRootHref="/admin-console"
+      breadcrumbCurrentLabel={activeTab === "students" ? "Students" : "Audit Log"}
+      sidebarTopSlot={sidebarTopSlot}
+      sidebarFooterBanner={sidebarFooterBanner}
+      fullBleedMain
+    >
+      <div className="flex-1 min-w-0 flex">
+        {/* Center Main Workspace */}
+        <div className="flex-1 min-w-0 flex flex-col">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/70 px-6 py-5">
+            <div>
+              <h1 className="font-heading text-2xl font-semibold tracking-tight text-foreground">
+                {activeTab === "students" ? "Students" : "Audit Log"}
+              </h1>
             </div>
 
-            <InviteStudentDialog />
+            <div className="flex flex-wrap items-center gap-2">
+              {/* Mobile tab switcher */}
+              <div className="flex md:hidden items-center gap-1 rounded-xl border border-border p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("students")}
+                  className={cn(
+                    "rounded-lg px-2.5 py-1 text-xs font-medium cursor-pointer",
+                    activeTab === "students"
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground"
+                  )}
+                >
+                  Students
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("audit")}
+                  className={cn(
+                    "rounded-lg px-2.5 py-1 text-xs font-medium cursor-pointer",
+                    activeTab === "audit"
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground"
+                  )}
+                >
+                  Audit Log
+                </button>
+              </div>
 
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => exportStudentsCsv(students)}
-              className="h-9 text-xs cursor-pointer"
-            >
-              <Download className="h-3.5 w-3.5 mr-1.5" />
-              Export
-            </Button>
+              <InviteStudentDialog />
 
-            <Button
-              asChild
-              variant="outline"
-              size="sm"
-              className="lg:hidden h-9 text-xs"
-            >
-              <Link href="/dashboard">Dashboard</Link>
-            </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => exportStudentsCsv(students)}
+                className="h-9 text-xs cursor-pointer"
+              >
+                <Download className="h-3.5 w-3.5 mr-1.5" />
+                Export
+              </Button>
+            </div>
+          </div>
+
+          <div className="flex-1 p-6">
+            {activeTab === "students" ? (
+              <StudentDataTable
+                students={students}
+                currentAdminId={currentAdminId}
+                searchQuery={searchQuery}
+                onSearchChange={setSearchQuery}
+              />
+            ) : (
+              <AuditLogCard logs={logs} />
+            )}
+
+            {/* Insights stacked below on smaller viewports */}
+            <div className="mt-8 xl:hidden border-t border-border/80 pt-6">
+              <AdminInsightsRail
+                students={students}
+                logs={logs}
+                onViewAllLogs={() => setActiveTab("audit")}
+              />
+            </div>
           </div>
         </div>
 
-        <div className="flex-1 p-6">
-          {activeTab === "students" ? (
-            <StudentDataTable
-              students={students}
-              currentAdminId={currentAdminId}
-              searchQuery={searchQuery}
-              onSearchChange={setSearchQuery}
-            />
-          ) : (
-            <AuditLogCard logs={logs} />
-          )}
-
-          {/* Insights stacked below on smaller viewports */}
-          <div className="mt-8 xl:hidden border-t border-border/80 pt-6">
-            <AdminInsightsRail
-              students={students}
-              logs={logs}
-              onViewAllLogs={() => setActiveTab("audit")}
-            />
-          </div>
+        {/* Right Insights Rail */}
+        <div className="hidden xl:block w-80 shrink-0 border-l border-border/80 bg-card/40 p-6">
+          <AdminInsightsRail
+            students={students}
+            logs={logs}
+            onViewAllLogs={() => setActiveTab("audit")}
+          />
         </div>
-      </main>
-
-      {/* Right Insights Rail */}
-      <div className="hidden xl:block w-80 shrink-0 border-l border-border/80 bg-card/40 p-6">
-        <AdminInsightsRail
-          students={students}
-          logs={logs}
-          onViewAllLogs={() => setActiveTab("audit")}
-        />
       </div>
-    </div>
+    </WorkspaceShell>
   );
 }

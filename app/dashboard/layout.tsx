@@ -24,6 +24,7 @@ export default async function DashboardLayout({
         name: status.user.name,
         email: status.user.email,
       }}
+      userRole={status.user.role}
     >
       {children}
     </DashboardShell>
