@@ -111,7 +111,7 @@ export default function ConfirmInviteCard({
               type="button"
               onClick={handleAcceptInvite}
               disabled={isVerifying}
-              className="w-auto h-11 px-6 bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 cursor-pointer"
+              className="w-auto h-11 px-7 bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 cursor-pointer"
             >
               {isVerifying ? (
                 <>
@@ -129,7 +129,7 @@ export default function ConfirmInviteCard({
             <Button
               asChild
               variant="outline"
-              className="w-auto h-11 px-6 font-medium text-sm"
+              className="w-auto h-11 px-7 font-medium text-sm"
             >
               <Link href="/login">Back to Sign In</Link>
             </Button>
