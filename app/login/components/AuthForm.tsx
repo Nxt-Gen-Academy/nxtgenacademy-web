@@ -90,16 +90,40 @@ function SignInFormFields({
     }
 
     try {
-      const { error } = await supabase.auth.signInWithPassword({
+      const { data, error } = await supabase.auth.signInWithPassword({
         email: values.email.trim(),
         password: values.password,
       });
 
       if (error) {
+        const isSuspended =
+          error.code === "user_banned" ||
+          error.message?.toLowerCase().includes("banned");
+
         onError(
-          error.message || "Invalid email or password. Please try again."
+          isSuspended
+            ? "Your account has been suspended. Please contact your academy administrator to reactivate access."
+            : error.message || "Invalid email or password. Please try again."
         );
         return;
+      }
+
+      if (data.user) {
+        const { data: roleRow } = await supabase
+          .from("user_roles")
+          .select("active")
+          .eq("user_id", data.user.id)
+          .maybeSingle();
+
+        if (!roleRow?.active) {
+          await supabase.auth.signOut();
+          onError(
+            roleRow
+              ? "Your account has been suspended. Please contact your academy administrator to reactivate access."
+              : "Your account is not active in NxtGen Academy yet. Please contact your academy administrator."
+          );
+          return;
+        }
       }
 
       toast.success("Signed in successfully!");

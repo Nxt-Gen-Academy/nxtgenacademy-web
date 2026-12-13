@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Loader2, MailPlus } from "lucide-react";
 import { toast } from "sonner";
+
+import { useInviteStudentMutation } from "../hooks/useAdminQueries";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -43,44 +44,28 @@ const inviteSchema = z.object({
 type InviteFormValues = z.infer<typeof inviteSchema>;
 
 export default function InviteStudentDialog() {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [serverError, setServerError] = useState("");
+  const inviteMutation = useInviteStudentMutation();
 
   const form = useForm<InviteFormValues>({
     resolver: zodResolver(inviteSchema),
     defaultValues: { full_name: "", email: "" },
   });
 
-  const isSubmitting = form.formState.isSubmitting;
+  const isSubmitting =
+    form.formState.isSubmitting || inviteMutation.isPending;
 
   const onSubmit = async (values: InviteFormValues) => {
     setServerError("");
     try {
-      const res = await fetch("/api/admin/invite", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
-      });
-
-      const payload = (await res.json().catch(() => ({}))) as {
-        error?: string;
-        message?: string;
-      };
-
-      if (!res.ok) {
-        const msg = payload.error || "Could not send invitation.";
-        setServerError(msg);
-        toast.error(msg);
-        return;
-      }
-
+      const payload = await inviteMutation.mutateAsync(values);
       toast.success(payload.message || "Invitation sent!");
       form.reset();
       setOpen(false);
-      router.refresh();
-    } catch {
-      const msg = "Network error while sending invitation.";
+    } catch (err) {
+      const msg =
+        err instanceof Error ? err.message : "Could not send invitation.";
       setServerError(msg);
       toast.error(msg);
     }

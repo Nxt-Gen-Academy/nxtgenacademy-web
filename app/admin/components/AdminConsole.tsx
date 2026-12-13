@@ -15,6 +15,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { useAdminOverviewQuery } from "../hooks/useAdminQueries";
 import AdminInsightsRail from "./AdminInsightsRail";
 import AuditLogCard from "./AuditLogCard";
 import InviteStudentDialog from "./InviteStudentDialog";
@@ -49,8 +50,8 @@ export default function AdminConsole({
   adminName,
   adminEmail,
   adminAvatarUrl,
-  students,
-  logs,
+  students: initialStudents,
+  logs: initialLogs,
 }: {
   currentAdminId: string;
   adminName: string;
@@ -61,6 +62,12 @@ export default function AdminConsole({
 }) {
   const [activeTab, setActiveTab] = useState<"students" | "audit">("students");
   const [searchQuery, setSearchQuery] = useState("");
+  const { data } = useAdminOverviewQuery({
+    students: initialStudents,
+    logs: initialLogs,
+  });
+  const students = data.students;
+  const logs = data.logs;
 
   const adminInitials = (adminName || adminEmail || "AD")
     .slice(0, 2)
