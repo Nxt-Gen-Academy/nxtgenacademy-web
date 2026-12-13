@@ -4,7 +4,7 @@ import { getAdminOverviewData } from "@/lib/admin-data";
 
 export async function GET() {
   const auth = await requireAdmin();
-  if (!auth.ok) {
+  if (auth.response) {
     return auth.response;
   }
 

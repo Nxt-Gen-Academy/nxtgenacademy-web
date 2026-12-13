@@ -15,13 +15,15 @@ export default async function AdminPage() {
   }
 
   const { students, logs } = await getAdminOverviewData();
+  const adminAvatarUrl =
+    students.find((s) => s.userId === user.id)?.avatarUrl ?? null;
 
   return (
     <AdminConsole
       currentAdminId={user.id}
       adminName={user.name || "Admin"}
       adminEmail={user.email}
-      adminAvatarUrl={user.avatarUrl}
+      adminAvatarUrl={adminAvatarUrl}
       students={students}
       logs={logs}
     />
