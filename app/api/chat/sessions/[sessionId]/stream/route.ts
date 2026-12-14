@@ -152,6 +152,7 @@ export async function POST(
         let inputTokens: number | null = null;
         let outputTokens: number | null = null;
         let cachedTokens: number | null = null;
+        const sourceMap = new Map<string, string>();
 
         controller.enqueue(
           formatSseEvent("meta", {
@@ -175,6 +176,7 @@ export async function POST(
                 config: {
                   systemInstruction: assembled.systemInstruction,
                   maxOutputTokens: CHAT_MAX_OUTPUT_TOKENS,
+                  tools: [{ googleSearch: {} }],
                 },
               });
 
@@ -187,6 +189,17 @@ export async function POST(
                     chunk.usageMetadata.candidatesTokenCount ?? outputTokens;
                   cachedTokens =
                     chunk.usageMetadata.cachedContentTokenCount ?? cachedTokens;
+                }
+
+                const groundingChunks =
+                  chunk.candidates?.[0]?.groundingMetadata?.groundingChunks;
+                if (Array.isArray(groundingChunks)) {
+                  for (const item of groundingChunks) {
+                    const uri = item?.web?.uri;
+                    if (typeof uri === "string" && uri.length > 0) {
+                      sourceMap.set(uri, item.web?.title || uri);
+                    }
+                  }
                 }
 
                 const text = chunk.text;
@@ -281,6 +294,10 @@ export async function POST(
             console.error("[Rolling Summary] Error:", summaryErr);
           });
 
+          const sources = Array.from(sourceMap.entries()).map(
+            ([url, title]) => ({ url, title })
+          );
+
           controller.enqueue(
             formatSseEvent("done", {
               assistantMessageId: assistantMessageRecord.id,
@@ -288,6 +305,7 @@ export async function POST(
               modelId: usedModel,
               inputTokens,
               outputTokens,
+              sources,
             })
           );
           controller.close();

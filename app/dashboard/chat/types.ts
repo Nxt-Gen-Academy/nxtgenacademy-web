@@ -24,6 +24,11 @@ export interface ChatSessionItem {
   };
 }
 
+export interface GroundingSource {
+  url: string;
+  title: string;
+}
+
 export interface ChatMessageItem {
   id: string;
   role: "user" | "assistant";
@@ -32,4 +37,5 @@ export interface ChatMessageItem {
   modelId?: string | null;
   createdAt: string;
   clientMessageId?: string;
+  sources?: GroundingSource[];
 }
