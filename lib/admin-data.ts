@@ -1,6 +1,9 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase-admin";
-import type { AdminAuditRow, AdminStudentRow } from "@/app/admin/components/types";
+import type {
+  AdminAuditRow,
+  AdminStudentRow,
+} from "@/app/admin-console/components/types";
 
 export interface AdminOverviewData {
   students: AdminStudentRow[];

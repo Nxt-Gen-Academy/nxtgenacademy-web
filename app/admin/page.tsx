@@ -1,31 +1,19 @@
 import { redirect } from "next/navigation";
-import { getAuthenticatedUser } from "@/lib/auth-server";
-import { getAdminOverviewData } from "@/lib/admin-data";
-import AdminConsole from "./components/AdminConsole";
+import { getServerAuthStatus } from "@/lib/auth-server";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
-  const user = await getAuthenticatedUser();
-  if (!user) {
+  const status = await getServerAuthStatus();
+  if (status.state === "unauthenticated") {
     redirect("/login");
   }
-  if (user.role !== "admin") {
-    redirect("/dashboard");
+  if (status.state === "denied") {
+    redirect(`/login?error=${status.errorCode}`);
+  }
+  if (status.user.role !== "admin") {
+    redirect("/dashboard/overview");
   }
 
-  const { students, logs } = await getAdminOverviewData();
-  const adminAvatarUrl =
-    students.find((s) => s.userId === user.id)?.avatarUrl ?? null;
-
-  return (
-    <AdminConsole
-      currentAdminId={user.id}
-      adminName={user.name || "Admin"}
-      adminEmail={user.email}
-      adminAvatarUrl={adminAvatarUrl}
-      students={students}
-      logs={logs}
-    />
-  );
+  redirect("/admin-console");
 }

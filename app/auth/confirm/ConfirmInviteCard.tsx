@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -15,6 +15,11 @@ interface ConfirmInviteCardProps {
   type: string | null;
 }
 
+interface HashTokens {
+  accessToken: string;
+  refreshToken: string;
+}
+
 export default function ConfirmInviteCard({
   tokenHash,
   type,
@@ -22,11 +27,41 @@ export default function ConfirmInviteCard({
   const router = useRouter();
   const [isVerifying, setIsVerifying] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+  const [hashError, setHashError] = useState("");
+  const [hashTokens, setHashTokens] = useState<HashTokens | null>(null);
 
-  const isValidInviteParams = Boolean(tokenHash && type === "invite");
+  useEffect(() => {
+    const hash = window.location.hash.startsWith("#")
+      ? window.location.hash.slice(1)
+      : window.location.hash;
+    if (!hash) return;
+
+    const params = new URLSearchParams(hash);
+    const errDesc = params.get("error_description");
+    const errCode = params.get("error_code");
+    const err = params.get("error");
+
+    if (err || errCode || errDesc) {
+      setHashError(
+        errDesc
+          ? `${errDesc}. Please ask your administrator for a new invitation.`
+          : "This invitation link has expired or was already used. Ask your administrator for a new invite."
+      );
+      return;
+    }
+
+    const accessToken = params.get("access_token");
+    const refreshToken = params.get("refresh_token");
+    if (accessToken && refreshToken) {
+      setHashTokens({ accessToken, refreshToken });
+    }
+  }, []);
+
+  const isValidTokenHashParams = Boolean(tokenHash && type === "invite");
+  const canAcceptInvite =
+    !hashError && (isValidTokenHashParams || Boolean(hashTokens));
 
   const handleAcceptInvite = async () => {
-    if (!tokenHash) return;
     setErrorMsg("");
     setIsVerifying(true);
 
@@ -38,16 +73,36 @@ export default function ConfirmInviteCard({
         return;
       }
 
-      const { error } = await supabase.auth.verifyOtp({
-        token_hash: tokenHash,
-        type: "invite",
-      });
+      if (tokenHash && type === "invite") {
+        const { error } = await supabase.auth.verifyOtp({
+          token_hash: tokenHash,
+          type: "invite",
+        });
 
-      if (error) {
-        setErrorMsg(
-          error.message ||
-            "This invitation link has expired or was already used. Ask your administrator for a new invite."
-        );
+        if (error) {
+          setErrorMsg(
+            error.message ||
+              "This invitation link has expired or was already used. Ask your administrator for a new invite."
+          );
+          setIsVerifying(false);
+          return;
+        }
+      } else if (hashTokens) {
+        const { error } = await supabase.auth.setSession({
+          access_token: hashTokens.accessToken,
+          refresh_token: hashTokens.refreshToken,
+        });
+
+        if (error) {
+          setErrorMsg(
+            error.message ||
+              "This invitation link has expired or was already used. Ask your administrator for a new invite."
+          );
+          setIsVerifying(false);
+          return;
+        }
+      } else {
+        setErrorMsg("Missing invitation verification details.");
         setIsVerifying(false);
         return;
       }
@@ -79,7 +134,7 @@ export default function ConfirmInviteCard({
 
         <div className="space-y-3">
           <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            {isValidInviteParams ? (
+            {canAcceptInvite ? (
               <CheckCircle2 className="h-5 w-5" />
             ) : (
               <ShieldAlert className="h-5 w-5 text-destructive" />
@@ -87,15 +142,18 @@ export default function ConfirmInviteCard({
           </div>
 
           <h1 className="font-heading text-2xl sm:text-3xl font-medium tracking-tight text-foreground">
-            {isValidInviteParams
+            {canAcceptInvite
               ? "Accept your invitation"
-              : "Invalid invitation link"}
+              : hashError
+                ? "Invitation link expired"
+                : "Invalid invitation link"}
           </h1>
 
           <p className="text-sm text-muted-foreground leading-relaxed">
-            {isValidInviteParams
+            {canAcceptInvite
               ? "Confirm your NxtGen Academy student invitation below to activate your account and set your password."
-              : "This invitation link is missing required verification details or is malformed."}
+              : hashError ||
+                "This invitation link is missing required verification details or is malformed."}
           </p>
         </div>
 
@@ -106,7 +164,7 @@ export default function ConfirmInviteCard({
         )}
 
         <div className="space-y-4">
-          {isValidInviteParams ? (
+          {canAcceptInvite ? (
             <Button
               type="button"
               onClick={handleAcceptInvite}

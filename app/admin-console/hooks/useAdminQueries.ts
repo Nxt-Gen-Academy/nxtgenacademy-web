@@ -94,30 +94,19 @@ export function useToggleStudentStatusMutation() {
   return useMutation({
     mutationFn: ({ userId, active }: { userId: string; active: boolean }) =>
       patchStudentStatus(userId, active),
-    onMutate: async ({ userId, active }) => {
-      await queryClient.cancelQueries({ queryKey: adminKeys.overview() });
-      const previous = queryClient.getQueryData<AdminOverviewData>(
+    onSuccess: async (_data, { userId, active }) => {
+      const current = queryClient.getQueryData<AdminOverviewData>(
         adminKeys.overview()
       );
-
-      if (previous) {
+      if (current) {
         queryClient.setQueryData<AdminOverviewData>(adminKeys.overview(), {
-          ...previous,
-          students: previous.students.map((s) =>
+          ...current,
+          students: current.students.map((s) =>
             s.userId === userId ? { ...s, active } : s
           ),
         });
       }
-
-      return { previous };
-    },
-    onError: (_err, _vars, context) => {
-      if (context?.previous) {
-        queryClient.setQueryData(adminKeys.overview(), context.previous);
-      }
-    },
-    onSettled: () => {
-      void queryClient.invalidateQueries({ queryKey: adminKeys.overview() });
+      await queryClient.invalidateQueries({ queryKey: adminKeys.overview() });
     },
   });
 }
@@ -137,31 +126,20 @@ export function useBulkToggleStudentStatusMutation() {
         userIds.map((userId) => patchStudentStatus(userId, active))
       );
     },
-    onMutate: async ({ userIds, active }) => {
-      await queryClient.cancelQueries({ queryKey: adminKeys.overview() });
-      const previous = queryClient.getQueryData<AdminOverviewData>(
+    onSuccess: async (_data, { userIds, active }) => {
+      const current = queryClient.getQueryData<AdminOverviewData>(
         adminKeys.overview()
       );
-      const idSet = new Set(userIds);
-
-      if (previous) {
+      if (current) {
+        const idSet = new Set(userIds);
         queryClient.setQueryData<AdminOverviewData>(adminKeys.overview(), {
-          ...previous,
-          students: previous.students.map((s) =>
+          ...current,
+          students: current.students.map((s) =>
             idSet.has(s.userId) ? { ...s, active } : s
           ),
         });
       }
-
-      return { previous };
-    },
-    onError: (_err, _vars, context) => {
-      if (context?.previous) {
-        queryClient.setQueryData(adminKeys.overview(), context.previous);
-      }
-    },
-    onSettled: () => {
-      void queryClient.invalidateQueries({ queryKey: adminKeys.overview() });
+      await queryClient.invalidateQueries({ queryKey: adminKeys.overview() });
     },
   });
 }

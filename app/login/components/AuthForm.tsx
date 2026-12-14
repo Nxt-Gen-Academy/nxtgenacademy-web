@@ -6,11 +6,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Eye, EyeOff, Loader2, ShieldAlert } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
-import { getSupabaseBrowserClient } from "@/lib/supabase/client";
-import { useAuthSession } from "@/lib/use-auth-session";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -70,7 +68,7 @@ function SignInFormFields({
   onSuccess,
 }: {
   onError: (msg: string) => void;
-  onSuccess: () => void;
+  onSuccess: (redirectTo: string) => void;
 }) {
   const form = useForm<SignInFormValues>({
     resolver: zodResolver(signInSchema),
@@ -81,53 +79,31 @@ function SignInFormFields({
 
   const onSubmit = async (values: SignInFormValues) => {
     onError("");
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase) {
-      onError(
-        "Supabase Auth is not configured. Please check your environment variables."
-      );
-      return;
-    }
 
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: values.email.trim(),
-        password: values.password,
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: values.email.trim(),
+          password: values.password,
+        }),
       });
 
-      if (error) {
-        const isSuspended =
-          error.code === "user_banned" ||
-          error.message?.toLowerCase().includes("banned");
+      const payload = (await response.json().catch(() => null)) as {
+        error?: string;
+        redirectTo?: string;
+      } | null;
 
+      if (!response.ok || !payload?.redirectTo) {
         onError(
-          isSuspended
-            ? "Your account has been suspended. Please contact your academy administrator to reactivate access."
-            : error.message || "Invalid email or password. Please try again."
+          payload?.error || "Invalid email or password. Please try again."
         );
         return;
       }
 
-      if (data.user) {
-        const { data: roleRow } = await supabase
-          .from("user_roles")
-          .select("active")
-          .eq("user_id", data.user.id)
-          .maybeSingle();
-
-        if (!roleRow?.active) {
-          await supabase.auth.signOut();
-          onError(
-            roleRow
-              ? "Your account has been suspended. Please contact your academy administrator to reactivate access."
-              : "Your account is not active in NxtGen Academy yet. Please contact your academy administrator."
-          );
-          return;
-        }
-      }
-
       toast.success("Signed in successfully!");
-      onSuccess();
+      onSuccess(payload.redirectTo);
     } catch (err) {
       console.error("Sign-in error:", err);
       onError("Unable to sign in right now. Please try again.");
@@ -205,38 +181,20 @@ function SignInFormFields({
 }
 
 export default function AuthForm({
-  accessPending = false,
+  initialError = "",
 }: {
-  accessPending?: boolean;
+  initialError?: string;
 }) {
   const router = useRouter();
-  const { data: session, isPending } = useAuthSession();
-  const [authError, setAuthError] = useState("");
-  const [isSigningOut, setIsSigningOut] = useState(false);
+  const [authError, setAuthError] = useState(initialError);
 
   useEffect(() => {
-    if (!accessPending && !isPending && session?.user) {
-      router.replace("/dashboard");
-    }
-  }, [accessPending, session, isPending, router]);
+    setAuthError(initialError);
+  }, [initialError]);
 
-  const handleSuccess = () => {
-    router.push("/dashboard");
+  const handleSuccess = (redirectTo: string) => {
+    router.replace(redirectTo);
     router.refresh();
-  };
-
-  const handleSignOut = async () => {
-    setIsSigningOut(true);
-    try {
-      const supabase = getSupabaseBrowserClient();
-      if (supabase) {
-        await supabase.auth.signOut();
-      }
-      router.replace("/login");
-      router.refresh();
-    } finally {
-      setIsSigningOut(false);
-    }
   };
 
   return (
@@ -275,38 +233,11 @@ export default function AuthForm({
           </p>
         </div>
 
-        {accessPending && (
-          <div className="mb-5 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3.5 text-xs text-foreground space-y-2.5">
-            <div className="flex items-start gap-2.5">
-              <ShieldAlert className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
-              <div>
-                <p className="font-semibold text-amber-900 dark:text-amber-200">
-                  Access pending or suspended
-                </p>
-                <p className="mt-0.5 text-muted-foreground leading-relaxed">
-                  Your account is not active in NxtGen Academy yet. Please
-                  contact your academy administrator for an invitation or
-                  reactivation.
-                </p>
-              </div>
-            </div>
-            {session?.user && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleSignOut}
-                disabled={isSigningOut}
-                className="h-8 text-xs cursor-pointer"
-              >
-                {isSigningOut ? "Signing out..." : "Sign out & switch account"}
-              </Button>
-            )}
-          </div>
-        )}
-
         {authError && (
-          <div className="mb-5 rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs font-medium text-destructive">
+          <div
+            role="alert"
+            className="mb-5 rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs font-medium text-destructive"
+          >
             {authError}
           </div>
         )}
@@ -322,7 +253,7 @@ export default function AuthForm({
 
         {/* Modular Google Login Component */}
         <GoogleLoginButton
-          callbackURL="/dashboard"
+          callbackURL="/dashboard/overview"
           label="Continue with Google"
           onError={(msg) => setAuthError(msg)}
         />
