@@ -1,0 +1,88 @@
+[
+  {
+    "q": "What is NxtGen Academy?",
+    "a": "An outcome-driven career platform for students, freshers and working professionals, with live training, 1:1 mentorship, real projects and placement support.",
+    "items": [
+      "Live: Cohorts",
+      "Real: Projects",
+      "1:1: Mentorship",
+      "Career: Support"
+    ],
+    "audio": "/nexai/a0.mp3"
+  },
+  {
+    "q": "Which programs do you offer?",
+    "a": "Three live cohort programs. Our website lists each at 6 months.",
+    "items": [
+      "AI Product Management: Build AI products and write PRDs",
+      "AI Business Analyst: Turn business problems into AI solutions",
+      "AI Data Analyst: Real data, insights and dashboards"
+    ],
+    "audio": "/nexai/a1.mp3"
+  },
+  {
+    "q": "What is the learning roadmap?",
+    "a": "Six steps take you from learner to job-ready professional.",
+    "items": [
+      "Counselling and skill assessment",
+      "Core foundation",
+      "Industry projects",
+      "Gen AI and automation",
+      "Portfolio and resume",
+      "Mock interviews and placement support"
+    ],
+    "audio": "/nexai/a2.mp3"
+  },
+  {
+    "q": "What are the placement results?",
+    "a": "These are the figures published on our website.",
+    "items": [
+      "Alumni placed: 800+",
+      "Placement rate: 95%",
+      "Hiring partners: 150+",
+      "Average salary hike: 72%"
+    ],
+    "audio": "/nexai/a3.mp3"
+  },
+  {
+    "q": "Which skills will I learn?",
+    "a": "The curriculum covers three stacks.",
+    "items": [
+      "Analytics: Excel, SQL, Power BI, Tableau, Python",
+      "AI: ChatGPT, Gemini, prompt engineering, automation, no-code tools",
+      "Product: Jira, Agile, Scrum, strategy, user research"
+    ],
+    "audio": "/nexai/a4.mp3"
+  },
+  {
+    "q": "What projects will I build?",
+    "a": "You build portfolio projects that solve business problems.",
+    "items": [
+      "BankMate AI: Banking and credit risk decisions",
+      "Nexora AI: Personalised user support",
+      "12+ capstones: Sales BI, Resume AI, marketing and more"
+    ],
+    "audio": "/nexai/a5.mp3"
+  },
+  {
+    "q": "Who are the mentors?",
+    "a": "Our website features these practitioners as faculty.",
+    "items": [
+      "Aditya Verma: Product Manager, Razorpay",
+      "Vishal Sharma: Group Product Manager, Zepto",
+      "Rahul Jaiswal: SDE III, Bosch",
+      "Rohit Sen: Principal Product Manager, Adobe"
+    ],
+    "audio": "/nexai/a6.mp3"
+  },
+  {
+    "q": "How do I contact you?",
+    "a": "Reach the NxtGen Academy team by email or phone.",
+    "items": [
+      "Email: info@nxtgenacademy.co.in",
+      "Phone: +91 91162 05994",
+      "Office: Unit 309, SAS Tower, Sector 38, Gurugram 122001"
+    ],
+    "audio": "/nexai/a7.mp3"
+  }
+]

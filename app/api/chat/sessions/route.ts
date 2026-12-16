@@ -74,7 +74,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const { assessmentId, title } = parsed.data;
+  const { assessmentId, title, initialFaq } = parsed.data;
 
   try {
     const assessment = await prisma.careerAssessment.findFirst({
@@ -101,7 +101,32 @@ export async function POST(req: Request) {
       data: {
         userId: user.id,
         assessmentId: assessment.id,
-        title: title || `${assessment.targetRole} Coaching`,
+        title:
+          title ||
+          (initialFaq
+            ? initialFaq.question.slice(0, 80)
+            : `${assessment.targetRole} Coaching`),
+        ...(initialFaq
+          ? {
+              messages: {
+                create: [
+                  {
+                    userId: user.id,
+                    role: "user",
+                    content: initialFaq.question,
+                    status: "complete",
+                  },
+                  {
+                    userId: user.id,
+                    role: "assistant",
+                    content: initialFaq.answer,
+                    status: "complete",
+                    modelId: "nexai-faq",
+                  },
+                ],
+              },
+            }
+          : {}),
       },
       include: {
         assessment: {
