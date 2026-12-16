@@ -169,55 +169,60 @@ export async function POST(
             if (req.signal.aborted) break;
             usedModel = model;
 
-            try {
-              const responseStream = await client.models.generateContentStream({
-                model,
-                contents: assembled.contents,
-                config: {
-                  systemInstruction: assembled.systemInstruction,
-                  maxOutputTokens: CHAT_MAX_OUTPUT_TOKENS,
-                  tools: [{ googleSearch: {} }],
-                },
-              });
+            for (const useGoogleSearch of [true, false]) {
+              if (req.signal.aborted) break;
+              try {
+                const responseStream = await client.models.generateContentStream({
+                  model,
+                  contents: assembled.contents,
+                  config: {
+                    systemInstruction: assembled.systemInstruction,
+                    maxOutputTokens: CHAT_MAX_OUTPUT_TOKENS,
+                    ...(useGoogleSearch ? { tools: [{ googleSearch: {} }] } : {}),
+                  },
+                });
 
-              for await (const chunk of responseStream) {
-                if (req.signal.aborted) break;
+                for await (const chunk of responseStream) {
+                  if (req.signal.aborted) break;
 
-                if (chunk.usageMetadata) {
-                  inputTokens = chunk.usageMetadata.promptTokenCount ?? inputTokens;
-                  outputTokens =
-                    chunk.usageMetadata.candidatesTokenCount ?? outputTokens;
-                  cachedTokens =
-                    chunk.usageMetadata.cachedContentTokenCount ?? cachedTokens;
-                }
+                  if (chunk.usageMetadata) {
+                    inputTokens = chunk.usageMetadata.promptTokenCount ?? inputTokens;
+                    outputTokens =
+                      chunk.usageMetadata.candidatesTokenCount ?? outputTokens;
+                    cachedTokens =
+                      chunk.usageMetadata.cachedContentTokenCount ?? cachedTokens;
+                  }
 
-                const groundingChunks =
-                  chunk.candidates?.[0]?.groundingMetadata?.groundingChunks;
-                if (Array.isArray(groundingChunks)) {
-                  for (const item of groundingChunks) {
-                    const uri = item?.web?.uri;
-                    if (typeof uri === "string" && uri.length > 0) {
-                      sourceMap.set(uri, item.web?.title || uri);
+                  const groundingChunks =
+                    chunk.candidates?.[0]?.groundingMetadata?.groundingChunks;
+                  if (Array.isArray(groundingChunks)) {
+                    for (const item of groundingChunks) {
+                      const uri = item?.web?.uri;
+                      if (typeof uri === "string" && uri.length > 0) {
+                        sourceMap.set(uri, item.web?.title || uri);
+                      }
                     }
+                  }
+
+                  const text = chunk.text;
+                  if (text) {
+                    accumulatedText += text;
+                    controller.enqueue(formatSseEvent("delta", { text }));
                   }
                 }
 
-                const text = chunk.text;
-                if (text) {
-                  accumulatedText += text;
-                  controller.enqueue(formatSseEvent("delta", { text }));
+                streamCompleted = true;
+                break;
+              } catch (err) {
+                lastErr = err;
+                // Do not retry once partial chunks were already sent
+                if (accumulatedText.length > 0) {
+                  throw err;
                 }
               }
-
-              streamCompleted = true;
-              break;
-            } catch (err) {
-              lastErr = err;
-              // Do not retry with another model once partial chunks were already sent
-              if (accumulatedText.length > 0) {
-                throw err;
-              }
             }
+
+            if (streamCompleted) break;
           }
 
           if (req.signal.aborted) {
