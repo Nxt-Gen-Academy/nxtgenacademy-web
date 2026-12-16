@@ -29,6 +29,13 @@ export interface GroundingSource {
   title: string;
 }
 
+export interface ChatQuota {
+  used: number;
+  limit: number;
+  remaining: number;
+  resetAt: string;
+}
+
 export interface ChatMessageItem {
   id: string;
   role: "user" | "assistant";

@@ -60,6 +60,7 @@ export default function ChatThread({
   const [showScrollButton, setShowScrollButton] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const {
+    loadingMessageId,
     speakingMessageId,
     isSpeaking,
     speakMessage,
@@ -231,17 +232,24 @@ export default function ChatThread({
                         <MessageActions>
                           <MessageAction
                             label={
-                              speakingMessageId === msg.id && isSpeaking
-                                ? "Stop"
-                                : "Listen"
+                              loadingMessageId === msg.id
+                                ? "Cancel"
+                                : speakingMessageId === msg.id && isSpeaking
+                                  ? "Stop"
+                                  : "Listen"
                             }
                             tooltip={
-                              speakingMessageId === msg.id && isSpeaking
-                                ? "Stop reading"
-                                : "Listen to response"
+                              loadingMessageId === msg.id
+                                ? "Cancel loading audio"
+                                : speakingMessageId === msg.id && isSpeaking
+                                  ? "Stop reading"
+                                  : "Listen to response"
                             }
                             onClick={() => {
-                              if (speakingMessageId === msg.id && isSpeaking) {
+                              if (
+                                loadingMessageId === msg.id ||
+                                (speakingMessageId === msg.id && isSpeaking)
+                              ) {
                                 stopTts();
                               } else {
                                 speakMessage(msg.id, msg.content);
@@ -249,7 +257,12 @@ export default function ChatThread({
                             }}
                             className="h-7 px-2 w-auto gap-1 text-xs text-muted-foreground hover:text-foreground"
                           >
-                            {speakingMessageId === msg.id && isSpeaking ? (
+                            {loadingMessageId === msg.id ? (
+                              <>
+                                <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
+                                <span>Loading...</span>
+                              </>
+                            ) : speakingMessageId === msg.id && isSpeaking ? (
                               <>
                                 <Square className="h-3 w-3 fill-current text-primary" />
                                 <span>Stop</span>

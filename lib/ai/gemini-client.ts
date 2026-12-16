@@ -36,6 +36,19 @@ export function getSummaryModelCandidates(): string[] {
   return Array.from(new Set([configured, "gemini-3.5-flash-lite"]));
 }
 
+export function getTtsModelCandidates(): string[] {
+  const configured =
+    process.env.GEMINI_TTS_MODEL || "gemini-3.8-flash-lite-tts";
+  return Array.from(
+    new Set([
+      configured,
+      "gemini-3.8-flash-lite-tts",
+      "gemini-3.8-flash-tts",
+      "gemini-2.5-flash-preview-tts",
+    ])
+  );
+}
+
 export function classifyGeminiError(err: unknown): {
   category: GeminiErrorCategory;
   userMessage: string;

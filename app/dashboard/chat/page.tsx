@@ -19,6 +19,7 @@ import type { NexAiFaqItem } from "./data/faq";
 import type {
   AssessmentOption,
   ChatMessageItem,
+  ChatQuota,
   ChatSessionItem,
   GroundingSource,
 } from "./types";
@@ -40,11 +41,13 @@ function CareerChatWorkspace() {
     autoReadReplies,
     setAutoReadReplies,
     speakMessage,
+    prefetchFirstChunk,
     stopAllAudio,
   } = useAudioCoordinator();
   const [assessments, setAssessments] = useState<AssessmentOption[]>([]);
   const [selectedAssessmentId, setSelectedAssessmentId] = useState("");
   const [sessions, setSessions] = useState<ChatSessionItem[]>([]);
+  const [quota, setQuota] = useState<ChatQuota | null>(null);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessageItem[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
@@ -122,7 +125,10 @@ function CareerChatWorkspace() {
           ? ((await reportsRes.json()) as { reports?: ReportsApiItem[] })
           : { reports: [] };
         const sessionsJson = sessionsRes.ok
-          ? ((await sessionsRes.json()) as { sessions?: ChatSessionItem[] })
+          ? ((await sessionsRes.json()) as {
+              sessions?: ChatSessionItem[];
+              quota?: ChatQuota;
+            })
           : { sessions: [] };
 
         if (!active) return;
@@ -150,6 +156,7 @@ function CareerChatWorkspace() {
 
         const loadedSessions = sessionsJson.sessions ?? [];
         setSessions(loadedSessions);
+        setQuota(sessionsJson.quota ?? null);
         if (loadedSessions.length > 0) {
           setActiveSessionId(loadedSessions[0].id);
           await loadSessionMessages(loadedSessions[0].id);
@@ -451,9 +458,20 @@ function CareerChatWorkspace() {
                   : s
               )
             );
+            setQuota((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    used: prev.used + 1,
+                    remaining: Math.max(0, prev.remaining - 1),
+                  }
+                : prev
+            );
 
             if ((autoReadReplies || options?.viaVoice) && streamedText.trim()) {
               speakMessage(currentAssistantId, streamedText);
+            } else if (streamedText.trim()) {
+              prefetchFirstChunk(currentAssistantId, streamedText);
             }
           } else if (eventName === "error") {
             const errMsg =
@@ -621,6 +639,7 @@ function CareerChatWorkspace() {
         <ChatSessionList
           sessions={sessions}
           assessments={assessments}
+          quota={quota}
           selectedAssessmentId={selectedAssessmentId}
           activeSessionId={activeSessionId}
           isCreating={isCreatingSession}

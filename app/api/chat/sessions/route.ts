@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/auth-server";
+import { getUserDailyChatQuota } from "@/lib/ai/rate-limit";
 import { prisma } from "@/lib/prisma";
 import { createSessionSchema } from "@/lib/validation/chat";
 
@@ -15,26 +16,29 @@ export async function GET() {
   }
 
   try {
-    const sessions = await prisma.chatSession.findMany({
-      where: { userId: user.id },
-      orderBy: { updatedAt: "desc" },
-      take: 50,
-      include: {
-        assessment: {
-          select: {
-            id: true,
-            targetRole: true,
-            currentRole: true,
-            industry: true,
+    const [sessions, quota] = await Promise.all([
+      prisma.chatSession.findMany({
+        where: { userId: user.id },
+        orderBy: { updatedAt: "desc" },
+        take: 50,
+        include: {
+          assessment: {
+            select: {
+              id: true,
+              targetRole: true,
+              currentRole: true,
+              industry: true,
+            },
+          },
+          _count: {
+            select: { messages: true },
           },
         },
-        _count: {
-          select: { messages: true },
-        },
-      },
-    });
+      }),
+      getUserDailyChatQuota(user.id),
+    ]);
 
-    return NextResponse.json({ sessions });
+    return NextResponse.json({ sessions, quota });
   } catch (err) {
     console.error("[Chat Sessions List] Error:", err);
     return NextResponse.json(

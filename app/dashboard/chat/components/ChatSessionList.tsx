@@ -5,12 +5,14 @@ import {
   Check,
   Loader2,
   MessageSquare,
+  Sparkles,
   SquarePen,
   Target,
   Trash2,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
 import {
   Dialog,
   DialogContent,
@@ -20,11 +22,16 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import type { AssessmentOption, ChatSessionItem } from "../types";
+import type {
+  AssessmentOption,
+  ChatQuota,
+  ChatSessionItem,
+} from "../types";
 
 interface ChatSessionListProps {
   sessions: ChatSessionItem[];
   assessments: AssessmentOption[];
+  quota: ChatQuota | null;
   selectedAssessmentId: string;
   activeSessionId: string | null;
   isCreating: boolean;
@@ -39,6 +46,7 @@ interface ChatSessionListProps {
 export default function ChatSessionList({
   sessions,
   assessments,
+  quota,
   selectedAssessmentId,
   activeSessionId,
   isCreating,
@@ -141,6 +149,48 @@ export default function ChatSessionList({
             })
           )}
         </div>
+
+        {quota && (
+          <div className="shrink-0 p-3 pt-1">
+            <div className="rounded-xl border border-border/80 bg-card p-3 space-y-2 shadow-2xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground">
+                  <Sparkles className="h-3.5 w-3.5 text-primary shrink-0" />
+                  Daily Quota
+                </span>
+                <span
+                  className={cn(
+                    "rounded-full px-2 py-0.5 text-[10px] font-medium tabular-nums border",
+                    quota.remaining === 0
+                      ? "border-destructive/30 bg-destructive/10 text-destructive"
+                      : quota.remaining <= 5
+                        ? "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                        : "border-border bg-muted/60 text-foreground"
+                  )}
+                >
+                  {quota.used} / {quota.limit}
+                </span>
+              </div>
+
+              <Progress
+                value={Math.min(
+                  100,
+                  Math.round((quota.used / quota.limit) * 100)
+                )}
+                className="h-1.5"
+              />
+
+              <div className="flex items-center justify-between text-[10.5px] text-muted-foreground">
+                <span>
+                  {quota.remaining === 0
+                    ? "Limit reached"
+                    : `${quota.remaining} left today`}
+                </span>
+                <span>Resets 00:00 UTC</span>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Assessment Picker Dialog for New Chat */}
