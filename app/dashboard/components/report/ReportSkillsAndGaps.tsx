@@ -44,7 +44,7 @@ export default function ReportSkillsAndGaps({
               <p className="text-xs text-muted-foreground leading-relaxed">
                 {item.evidence}
               </p>
-              <div className="rounded-lg bg-primary/[0.04] border border-primary/15 px-3 py-2 text-xs text-foreground/90">
+              <div className="rounded-lg bg-muted/70 border border-border/80 px-3 py-2 text-xs text-foreground/90">
                 <span className="font-medium text-primary">Relevance: </span>
                 {item.relevance}
               </div>

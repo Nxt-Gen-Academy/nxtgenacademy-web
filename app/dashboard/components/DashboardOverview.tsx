@@ -311,7 +311,7 @@ export default function DashboardOverview({
             {roadmapPhases.map((phase, idx) => (
               <div
                 key={phase.phase}
-                className="rounded-xl border border-border/75 bg-muted/20 p-5 space-y-3 flex flex-col justify-between"
+                className="rounded-xl border border-border/75 bg-muted/70 p-5 space-y-3 flex flex-col justify-between"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
