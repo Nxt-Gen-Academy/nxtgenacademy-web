@@ -85,6 +85,32 @@ export async function checkUserTtsRateLimit(
   });
 }
 
+export async function getUserDailyChatQuota(userId: string): Promise<{
+  used: number;
+  limit: number;
+  remaining: number;
+  resetAt: string;
+}> {
+  const startOfDay = new Date();
+  startOfDay.setUTCHours(0, 0, 0, 0);
+  const resetAt = new Date(startOfDay.getTime() + 86_400_000).toISOString();
+
+  const used = await prisma.userAiUsage.count({
+    where: {
+      userId,
+      requestType: "chat",
+      createdAt: { gte: startOfDay },
+    },
+  });
+
+  return {
+    used,
+    limit: MAX_CHAT_TURNS_PER_DAY,
+    remaining: Math.max(0, MAX_CHAT_TURNS_PER_DAY - used),
+    resetAt,
+  };
+}
+
 export async function recordAiUsage(input: {
   userId: string;
   sessionId?: string | null;
