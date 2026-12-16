@@ -143,3 +143,75 @@ export function useBulkToggleStudentStatusMutation() {
     },
   });
 }
+
+export function useUpdateUserRoleMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      userId,
+      role,
+    }: {
+      userId: string;
+      role: "student" | "admin";
+    }) => {
+      const res = await fetch("/api/admin/students/role", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId, role }),
+      });
+
+      const payload = (await res.json().catch(() => ({}))) as {
+        error?: string;
+      };
+      if (!res.ok) {
+        throw new Error(payload.error || "Could not update user role.");
+      }
+    },
+    onSuccess: async (_data, { userId, role }) => {
+      const current = queryClient.getQueryData<AdminOverviewData>(
+        adminKeys.overview()
+      );
+      if (current) {
+        queryClient.setQueryData<AdminOverviewData>(adminKeys.overview(), {
+          ...current,
+          students: current.students.map((s) =>
+            s.userId === userId ? { ...s, role } : s
+          ),
+        });
+      }
+      await queryClient.invalidateQueries({ queryKey: adminKeys.overview() });
+    },
+  });
+}
+
+export function useDeleteUserMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (userId: string) => {
+      const res = await fetch(`/api/admin/students/${userId}`, {
+        method: "DELETE",
+      });
+
+      const payload = (await res.json().catch(() => ({}))) as {
+        error?: string;
+      };
+      if (!res.ok) {
+        throw new Error(payload.error || "Could not delete user.");
+      }
+    },
+    onSuccess: async (_data, userId) => {
+      const current = queryClient.getQueryData<AdminOverviewData>(
+        adminKeys.overview()
+      );
+      if (current) {
+        queryClient.setQueryData<AdminOverviewData>(adminKeys.overview(), {
+          ...current,
+          students: current.students.filter((s) => s.userId !== userId),
+        });
+      }
+      await queryClient.invalidateQueries({ queryKey: adminKeys.overview() });
+    },
+  });
+}

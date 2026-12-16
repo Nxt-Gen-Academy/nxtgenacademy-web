@@ -3,8 +3,11 @@
 import { useMemo, useState } from "react";
 import {
   useBulkToggleStudentStatusMutation,
+  useDeleteUserMutation,
   useToggleStudentStatusMutation,
+  useUpdateUserRoleMutation,
 } from "../hooks/useAdminQueries";
+import DeleteUserDialog from "./DeleteUserDialog";
 import {
   flexRender,
   getCoreRowModel,
@@ -25,6 +28,8 @@ import {
   MoreHorizontal,
   Search,
   ShieldCheck,
+  ShieldOff,
+  Trash2,
   UserCheck,
   UserX,
   X,
@@ -112,8 +117,13 @@ export default function StudentDataTable({
   const [inspectedUser, setInspectedUser] = useState<AdminStudentRow | null>(
     null
   );
+  const [userToDelete, setUserToDelete] = useState<AdminStudentRow | null>(
+    null
+  );
   const toggleStatusMutation = useToggleStudentStatusMutation();
   const bulkToggleStatusMutation = useBulkToggleStudentStatusMutation();
+  const updateRoleMutation = useUpdateUserRoleMutation();
+  const deleteUserMutation = useDeleteUserMutation();
   const isBulkUpdating = bulkToggleStatusMutation.isPending;
 
   const filteredData = useMemo(() => {
@@ -157,6 +167,49 @@ export default function StudentDataTable({
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : "Could not update student status."
+      );
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  const handleToggleRole = async (row: AdminStudentRow) => {
+    setUpdatingId(row.userId);
+    try {
+      const nextRole = row.role === "admin" ? "student" : "admin";
+      await updateRoleMutation.mutateAsync({
+        userId: row.userId,
+        role: nextRole,
+      });
+      toast.success(
+        nextRole === "admin"
+          ? `${row.fullName || row.email} promoted to Admin.`
+          : `${row.fullName || row.email} changed to Student.`
+      );
+      if (inspectedUser?.userId === row.userId) {
+        setInspectedUser({ ...row, role: nextRole });
+      }
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not update user role."
+      );
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  const handleConfirmDelete = async (row: AdminStudentRow) => {
+    setUpdatingId(row.userId);
+    try {
+      await deleteUserMutation.mutateAsync(row.userId);
+      toast.success(`${row.fullName || row.email} permanently deleted.`);
+      if (inspectedUser?.userId === row.userId) {
+        setInspectedUser(null);
+      }
+      setUserToDelete(null);
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not delete user."
       );
     } finally {
       setUpdatingId(null);
@@ -301,8 +354,8 @@ export default function StudentDataTable({
         header: "",
         cell: ({ row }) => {
           const item = row.original;
-          const isProtected =
-            item.role === "admin" || item.userId === currentAdminId;
+          const isSelf = item.userId === currentAdminId;
+          const isProtectedStatus = item.role === "admin" || isSelf;
           const isUpdating = updatingId === item.userId;
 
           return (
@@ -343,28 +396,53 @@ export default function StudentDataTable({
                     <Copy className="h-3.5 w-3.5 mr-2" />
                     Copy email
                   </DropdownMenuItem>
-                  {!isProtected && (
+                  {!isSelf && (
                     <>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem
-                        onClick={() => handleToggleSingle(item)}
-                        className={
-                          item.active
-                            ? "text-destructive focus:text-destructive cursor-pointer"
-                            : "text-primary focus:text-primary cursor-pointer"
-                        }
+                        onClick={() => handleToggleRole(item)}
+                        className="cursor-pointer"
                       >
-                        {item.active ? (
+                        {item.role === "admin" ? (
                           <>
-                            <UserX className="h-3.5 w-3.5 mr-2" />
-                            Suspend access
+                            <ShieldOff className="h-3.5 w-3.5 mr-2" />
+                            Remove Admin
                           </>
                         ) : (
                           <>
-                            <UserCheck className="h-3.5 w-3.5 mr-2" />
-                            Reactivate access
+                            <ShieldCheck className="h-3.5 w-3.5 mr-2 text-primary" />
+                            Make Admin
                           </>
                         )}
+                      </DropdownMenuItem>
+                      {!isProtectedStatus && (
+                        <DropdownMenuItem
+                          onClick={() => handleToggleSingle(item)}
+                          className={
+                            item.active
+                              ? "text-destructive focus:text-destructive cursor-pointer"
+                              : "text-primary focus:text-primary cursor-pointer"
+                          }
+                        >
+                          {item.active ? (
+                            <>
+                              <UserX className="h-3.5 w-3.5 mr-2" />
+                              Suspend access
+                            </>
+                          ) : (
+                            <>
+                              <UserCheck className="h-3.5 w-3.5 mr-2" />
+                              Reactivate access
+                            </>
+                          )}
+                        </DropdownMenuItem>
+                      )}
+                      <DropdownMenuItem
+                        onClick={() => setUserToDelete(item)}
+                        className="text-destructive focus:text-destructive cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5 mr-2" />
+                        Delete user
                       </DropdownMenuItem>
                     </>
                   )}
@@ -687,9 +765,29 @@ export default function StudentDataTable({
                 </div>
               </div>
 
-              {inspectedUser.role !== "admin" &&
-                inspectedUser.userId !== currentAdminId && (
-                  <div className="flex justify-end gap-2 pt-1">
+              {inspectedUser.userId !== currentAdminId && (
+                <div className="flex flex-wrap justify-end gap-2 pt-1">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={updatingId === inspectedUser.userId}
+                    onClick={() => handleToggleRole(inspectedUser)}
+                    className="text-xs cursor-pointer"
+                  >
+                    {updatingId === inspectedUser.userId ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" />
+                    ) : inspectedUser.role === "admin" ? (
+                      <ShieldOff className="h-3.5 w-3.5 mr-1.5" />
+                    ) : (
+                      <ShieldCheck className="h-3.5 w-3.5 mr-1.5 text-primary" />
+                    )}
+                    {inspectedUser.role === "admin"
+                      ? "Remove Admin"
+                      : "Make Admin"}
+                  </Button>
+
+                  {inspectedUser.role !== "admin" && (
                     <Button
                       type="button"
                       variant={inspectedUser.active ? "destructive" : "default"}
@@ -709,12 +807,34 @@ export default function StudentDataTable({
                         ? "Suspend Student"
                         : "Reactivate Student"}
                     </Button>
-                  </div>
-                )}
+                  )}
+
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    size="sm"
+                    disabled={updatingId === inspectedUser.userId}
+                    onClick={() => setUserToDelete(inspectedUser)}
+                    className="text-xs cursor-pointer"
+                  >
+                    <Trash2 className="h-3.5 w-3.5 mr-1.5" />
+                    Delete User
+                  </Button>
+                </div>
+              )}
             </>
           )}
         </DialogContent>
       </Dialog>
+
+      <DeleteUserDialog
+        user={userToDelete}
+        isDeleting={deleteUserMutation.isPending}
+        onOpenChange={(open) => {
+          if (!open) setUserToDelete(null);
+        }}
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   );
 }
