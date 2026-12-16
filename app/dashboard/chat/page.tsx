@@ -40,6 +40,7 @@ function CareerChatWorkspace() {
     autoReadReplies,
     setAutoReadReplies,
     speakMessage,
+    prefetchFirstChunk,
     stopAllAudio,
   } = useAudioCoordinator();
   const [assessments, setAssessments] = useState<AssessmentOption[]>([]);
@@ -454,6 +455,8 @@ function CareerChatWorkspace() {
 
             if ((autoReadReplies || options?.viaVoice) && streamedText.trim()) {
               speakMessage(currentAssistantId, streamedText);
+            } else if (streamedText.trim()) {
+              prefetchFirstChunk(currentAssistantId, streamedText);
             }
           } else if (eventName === "error") {
             const errMsg =
