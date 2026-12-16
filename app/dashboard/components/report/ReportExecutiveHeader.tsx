@@ -83,7 +83,7 @@ export default function ReportExecutiveHeader({
           </p>
         </div>
 
-        <div className="lg:col-span-5 xl:col-span-4 min-w-0 rounded-2xl border border-border/80 bg-muted/25 p-5 sm:p-6 flex items-start gap-5">
+        <div className="lg:col-span-5 xl:col-span-4 min-w-0 rounded-2xl border border-border/80 bg-muted/70 p-5 sm:p-6 flex items-start gap-5">
           <ReadinessRing score={report.readinessScore} />
           <div className="min-w-0 flex-1 space-y-1.5">
             <div className="text-xs font-medium text-muted-foreground">
@@ -106,7 +106,7 @@ export default function ReportExecutiveHeader({
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 border-t border-border/60">
-        <div className="rounded-xl bg-muted/30 px-4 py-3.5">
+        <div className="rounded-xl bg-muted/70 px-4 py-3.5">
           <div className="text-[11px] font-medium text-muted-foreground">
             Top Role Fit
           </div>
@@ -120,7 +120,7 @@ export default function ReportExecutiveHeader({
           )}
         </div>
 
-        <div className="rounded-xl bg-muted/30 px-4 py-3.5">
+        <div className="rounded-xl bg-muted/70 px-4 py-3.5">
           <div className="text-[11px] font-medium text-muted-foreground">
             Transferable Strengths
           </div>
@@ -132,7 +132,7 @@ export default function ReportExecutiveHeader({
           </div>
         </div>
 
-        <div className="rounded-xl bg-muted/30 px-4 py-3.5">
+        <div className="rounded-xl bg-muted/70 px-4 py-3.5">
           <div className="text-[11px] font-medium text-muted-foreground">
             Skill Gaps Identified
           </div>
@@ -144,7 +144,7 @@ export default function ReportExecutiveHeader({
           </div>
         </div>
 
-        <div className="rounded-xl bg-muted/30 px-4 py-3.5">
+        <div className="rounded-xl bg-muted/70 px-4 py-3.5">
           <div className="text-[11px] font-medium text-muted-foreground">
             Learning Plan
           </div>

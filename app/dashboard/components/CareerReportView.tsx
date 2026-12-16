@@ -144,7 +144,7 @@ export default function CareerReportView({
           </div>
 
           {/* Readiness Score Card */}
-          <div className="lg:col-span-5 xl:col-span-4 min-w-0 rounded-2xl border border-border/80 bg-muted/25 p-5 sm:p-6 flex items-start gap-5">
+          <div className="lg:col-span-5 xl:col-span-4 min-w-0 rounded-2xl border border-border/80 bg-muted/70 p-5 sm:p-6 flex items-start gap-5">
             <ReadinessRing score={report.readinessScore} />
             <div className="min-w-0 flex-1 space-y-1.5">
               <div className="text-xs font-medium text-muted-foreground">
@@ -168,7 +168,7 @@ export default function CareerReportView({
 
         {/* Quick Overview Metrics */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 border-t border-border/60">
-          <div className="rounded-xl bg-muted/30 px-4 py-3.5">
+          <div className="rounded-xl bg-muted/70 px-4 py-3.5">
             <div className="text-[11px] font-medium text-muted-foreground">
               Top Role Fit
             </div>
@@ -182,7 +182,7 @@ export default function CareerReportView({
             )}
           </div>
 
-          <div className="rounded-xl bg-muted/30 px-4 py-3.5">
+          <div className="rounded-xl bg-muted/70 px-4 py-3.5">
             <div className="text-[11px] font-medium text-muted-foreground">
               Transferable Strengths
             </div>
@@ -194,7 +194,7 @@ export default function CareerReportView({
             </div>
           </div>
 
-          <div className="rounded-xl bg-muted/30 px-4 py-3.5">
+          <div className="rounded-xl bg-muted/70 px-4 py-3.5">
             <div className="text-[11px] font-medium text-muted-foreground">
               Skill Gaps Identified
             </div>
@@ -206,7 +206,7 @@ export default function CareerReportView({
             </div>
           </div>
 
-          <div className="rounded-xl bg-muted/30 px-4 py-3.5">
+          <div className="rounded-xl bg-muted/70 px-4 py-3.5">
             <div className="text-[11px] font-medium text-muted-foreground">
               Learning Plan
             </div>
@@ -327,7 +327,7 @@ export default function CareerReportView({
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   {item.evidence}
                 </p>
-                <div className="rounded-lg bg-primary/[0.04] border border-primary/15 px-3 py-2 text-xs text-foreground/90">
+                <div className="rounded-lg bg-muted/70 border border-border/80 px-3 py-2 text-xs text-foreground/90">
                   <span className="font-medium text-primary">Relevance: </span>
                   {item.relevance}
                 </div>
@@ -525,7 +525,7 @@ export default function CareerReportView({
       </section>
 
       {/* Immediate Next Actions & Disclaimer */}
-      <section className="rounded-2xl border border-primary/20 bg-primary/[0.03] p-7 sm:p-8 space-y-5">
+      <section className="rounded-2xl border border-border/80 bg-muted/70 p-7 sm:p-8 space-y-5">
         <div className="flex items-center gap-3">
           <div className="h-9 w-9 rounded-lg bg-primary text-primary-foreground flex items-center justify-center">
             <Lightbulb className="h-4 w-4" />

@@ -75,7 +75,7 @@ export default function WorkspaceSidebar({
   return (
     <Sidebar
       collapsible="icon"
-      className="border-r border-border [&_[data-slot=sidebar-inner]]:bg-muted/45"
+      className="border-r border-border [&_[data-slot=sidebar-inner]]:bg-sidebar"
     >
       {/* Shared Brand Header */}
       <SidebarHeader className="px-3.5 pt-4 pb-2">

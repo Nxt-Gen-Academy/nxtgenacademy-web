@@ -75,7 +75,7 @@ export default function ReportProjectsAndActions({
         </div>
       </section>
 
-      <section className="rounded-2xl border border-primary/20 bg-primary/[0.03] p-7 sm:p-8 space-y-5">
+      <section className="rounded-2xl border border-border/80 bg-muted/70 p-7 sm:p-8 space-y-5">
         <div className="flex items-center gap-3">
           <div className="h-9 w-9 rounded-lg bg-primary text-primary-foreground flex items-center justify-center">
             <Lightbulb className="h-4 w-4" />
