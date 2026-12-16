@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Outfit, JetBrains_Mono } from "next/font/google";
 import { GoogleAnalytics } from "@next/third-parties/google";
+import NextTopLoader from "nextjs-toploader";
 import "./globals.css";
 import IntroReveal from "./components/IntroReveal";
 import { Toaster } from "@/components/ui/sonner";
@@ -49,6 +50,12 @@ export default function RootLayout({
       className={`${sansFont.variable} ${displayFont.variable} ${monoFont.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sans">
+        <NextTopLoader
+          color="#005bd2"
+          height={3}
+          showSpinner={false}
+          shadow="0 0 10px #005bd2,0 0 5px #005bd2"
+        />
         <IntroReveal />
         <Providers>
           {children}
