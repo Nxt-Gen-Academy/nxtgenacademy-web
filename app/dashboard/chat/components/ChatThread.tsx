@@ -4,13 +4,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
   ArrowDown,
-  Bot,
   Check,
   Copy,
+  ExternalLink,
   Loader2,
   RotateCcw,
+  Square,
+  Volume2,
 } from "lucide-react";
-import { ConversationEmptyState } from "@/components/ai-elements/conversation";
 import { Loader } from "@/components/ai-elements/loader";
 import {
   Message,
@@ -19,12 +20,15 @@ import {
   MessageContent,
   MessageResponse,
 } from "@/components/ai-elements/message";
-import { Suggestion, Suggestions } from "@/components/ai-elements/suggestion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
+import type { NexAiFaqItem } from "../data/faq";
 import type { ChatMessageItem } from "../types";
+import { useAudioCoordinator } from "./AudioCoordinatorProvider";
+import NexAiEmptyState from "./NexAiEmptyState";
+import VoiceEqualizer from "./VoiceEqualizer";
 
 interface ChatThreadProps {
   messages: ChatMessageItem[];
@@ -35,6 +39,7 @@ interface ChatThreadProps {
   errorMessage: string | null;
   onLoadMore: () => void;
   onSuggestionClick: (text: string) => void;
+  onSeedFaq?: (faq: NexAiFaqItem) => void;
   onRetryLast: () => void;
 }
 
@@ -47,12 +52,21 @@ export default function ChatThread({
   errorMessage,
   onLoadMore,
   onSuggestionClick,
+  onSeedFaq,
   onRetryLast,
 }: ChatThreadProps) {
   const scrollAreaRef = useRef<HTMLDivElement | null>(null);
   const isNearBottomRef = useRef(true);
   const [showScrollButton, setShowScrollButton] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const {
+    speakingMessageId,
+    isSpeaking,
+    speakMessage,
+    stopTts,
+    stopAllAudio,
+    registerWaveStop,
+  } = useAudioCoordinator();
 
   const getViewport = useCallback((): HTMLElement | null => {
     return (
@@ -150,32 +164,14 @@ export default function ChatThread({
           )}
 
           {messages.length === 0 ? (
-            <ConversationEmptyState className="py-12 space-y-5">
-              <div className="h-12 w-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto">
-                <Bot className="h-6 w-6" />
-              </div>
-              <div className="space-y-2 max-w-md mx-auto">
-                <h3 className="font-heading text-lg font-medium text-foreground">
-                  How can I help with your {targetRole || "Career"} goal?
-                </h3>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  I have your Career Assessment, readiness score, skill gaps,
-                  and roadmap phases in context.
-                </p>
-              </div>
-              <div className="w-full max-w-xl mx-auto pt-2">
-                <Suggestions className="justify-center">
-                  {starterPrompts.map((prompt) => (
-                    <Suggestion
-                      key={prompt}
-                      suggestion={prompt}
-                      onClick={onSuggestionClick}
-                      className="text-xs border-border/80 bg-card hover:border-primary/40"
-                    />
-                  ))}
-                </Suggestions>
-              </div>
-            </ConversationEmptyState>
+            <NexAiEmptyState
+              targetRole={targetRole}
+              starterPrompts={starterPrompts}
+              onSuggestionClick={onSuggestionClick}
+              onSeedFaq={onSeedFaq}
+              onBeforeAudioPlay={stopAllAudio}
+              onRegisterExternalStop={registerWaveStop}
+            />
           ) : (
             messages.map((msg, idx) => {
               const isUser = msg.role === "user";
@@ -206,14 +202,67 @@ export default function ChatThread({
                         {msg.content}
                       </p>
                     ) : (
-                      <div className="text-sm leading-relaxed prose prose-sm max-w-none dark:prose-invert">
-                        <MessageResponse>{msg.content}</MessageResponse>
+                      <div className="space-y-3">
+                        <div className="text-sm leading-relaxed prose prose-sm max-w-none dark:prose-invert">
+                          <MessageResponse>{msg.content}</MessageResponse>
+                        </div>
+
+                        {msg.sources && msg.sources.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5 pt-1">
+                            {msg.sources.map((src) => (
+                              <a
+                                key={src.url}
+                                href={src.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 rounded-full border border-border/80 bg-muted/40 px-2.5 py-1 text-[11px] text-muted-foreground hover:border-primary/40 hover:text-foreground transition-colors max-w-[240px]"
+                              >
+                                <ExternalLink className="h-3 w-3 shrink-0 text-primary" />
+                                <span className="truncate">{src.title}</span>
+                              </a>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     )}
 
                     {!isUser && !showPendingLoader && !isStreaming && (
                       <div className="pt-1 flex items-center gap-2">
                         <MessageActions>
+                          <MessageAction
+                            label={
+                              speakingMessageId === msg.id && isSpeaking
+                                ? "Stop"
+                                : "Listen"
+                            }
+                            tooltip={
+                              speakingMessageId === msg.id && isSpeaking
+                                ? "Stop reading"
+                                : "Listen to response"
+                            }
+                            onClick={() => {
+                              if (speakingMessageId === msg.id && isSpeaking) {
+                                stopTts();
+                              } else {
+                                speakMessage(msg.id, msg.content);
+                              }
+                            }}
+                            className="h-7 px-2 w-auto gap-1 text-xs text-muted-foreground hover:text-foreground"
+                          >
+                            {speakingMessageId === msg.id && isSpeaking ? (
+                              <>
+                                <Square className="h-3 w-3 fill-current text-primary" />
+                                <span>Stop</span>
+                                <VoiceEqualizer />
+                              </>
+                            ) : (
+                              <>
+                                <Volume2 className="h-3.5 w-3.5" />
+                                <span>Listen</span>
+                              </>
+                            )}
+                          </MessageAction>
+
                           <MessageAction
                             label="Copy"
                             tooltip="Copy response"

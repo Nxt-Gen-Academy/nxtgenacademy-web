@@ -2,19 +2,25 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ClipboardCheck, MessageSquare } from "lucide-react";
+import { ClipboardCheck, MessageSquare, Volume2, VolumeX } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import {
+  AudioCoordinatorProvider,
+  useAudioCoordinator,
+} from "./components/AudioCoordinatorProvider";
 import ChatComposer from "./components/ChatComposer";
 import ChatSessionList from "./components/ChatSessionList";
 import ChatThread from "./components/ChatThread";
+import type { NexAiFaqItem } from "./data/faq";
 import type {
   AssessmentOption,
   ChatMessageItem,
   ChatSessionItem,
+  GroundingSource,
 } from "./types";
 
 interface ReportsApiItem {
@@ -29,7 +35,13 @@ interface ReportsApiItem {
   };
 }
 
-export default function CareerChatPage() {
+function CareerChatWorkspace() {
+  const {
+    autoReadReplies,
+    setAutoReadReplies,
+    speakMessage,
+    stopAllAudio,
+  } = useAudioCoordinator();
   const [assessments, setAssessments] = useState<AssessmentOption[]>([]);
   const [selectedAssessmentId, setSelectedAssessmentId] = useState("");
   const [sessions, setSessions] = useState<ChatSessionItem[]>([]);
@@ -191,6 +203,50 @@ export default function CareerChatPage() {
     }
   };
 
+  const handleSeedFaq = async (faq: NexAiFaqItem) => {
+    const targetAssessmentId = selectedAssessmentId || assessments[0]?.id;
+    if (!targetAssessmentId) return;
+
+    setIsCreatingSession(true);
+    setErrorMessage(null);
+    try {
+      const formattedAnswer = [
+        faq.a,
+        ...faq.items.map((item) => `- ${item}`),
+      ].join("\n");
+
+      const res = await fetch("/api/chat/sessions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          assessmentId: targetAssessmentId,
+          title: faq.q,
+          initialFaq: {
+            question: faq.q,
+            answer: formattedAnswer,
+          },
+        }),
+      });
+      const json = (await res.json()) as {
+        session?: ChatSessionItem;
+        error?: string;
+      };
+      if (!res.ok || !json.session) {
+        throw new Error(json.error || "Unable to start FAQ follow-up.");
+      }
+
+      setSessions((prev) => [json.session!, ...prev]);
+      setActiveSessionId(json.session.id);
+      await loadSessionMessages(json.session.id);
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Failed to start FAQ follow-up."
+      );
+    } finally {
+      setIsCreatingSession(false);
+    }
+  };
+
   const handleSelectSession = async (sessionId: string) => {
     if (sessionId === activeSessionId || isStreaming) return;
     setActiveSessionId(sessionId);
@@ -225,8 +281,9 @@ export default function CareerChatPage() {
 
   const sendMessage = async (
     text: string,
-    options?: { retryClientMessageId?: string }
+    options?: { retryClientMessageId?: string; viaVoice?: boolean }
   ) => {
+    stopAllAudio();
     let targetSessionId = activeSessionId;
     if (!targetSessionId) {
       const created = await handleCreateSession();
@@ -316,6 +373,7 @@ export default function CareerChatPage() {
       const decoder = new TextDecoder();
       let buffer = "";
       let currentAssistantId = tempAssistantId;
+      let streamedText = "";
 
       while (true) {
         const { done, value } = await reader.read();
@@ -356,6 +414,7 @@ export default function CareerChatPage() {
             const chunkText =
               typeof payload.text === "string" ? payload.text : "";
             if (chunkText) {
+              streamedText += chunkText;
               setMessages((prev) =>
                 prev.map((m) =>
                   m.id === currentAssistantId
@@ -365,9 +424,24 @@ export default function CareerChatPage() {
               );
             }
           } else if (eventName === "done") {
+            const rawSources = Array.isArray(payload.sources)
+              ? (payload.sources as GroundingSource[]).filter(
+                  (s) =>
+                    s &&
+                    typeof s.url === "string" &&
+                    typeof s.title === "string"
+                )
+              : undefined;
+
             setMessages((prev) =>
               prev.map((m) =>
-                m.id === currentAssistantId ? { ...m, status: "complete" } : m
+                m.id === currentAssistantId
+                  ? {
+                      ...m,
+                      status: "complete",
+                      ...(rawSources?.length ? { sources: rawSources } : {}),
+                    }
+                  : m
               )
             );
             setSessions((prev) =>
@@ -377,6 +451,10 @@ export default function CareerChatPage() {
                   : s
               )
             );
+
+            if ((autoReadReplies || options?.viaVoice) && streamedText.trim()) {
+              speakMessage(currentAssistantId, streamedText);
+            }
           } else if (eventName === "error") {
             const errMsg =
               typeof payload.message === "string"
@@ -572,14 +650,43 @@ export default function CareerChatPage() {
               </Badge>
             )}
           </div>
-          {isStreaming && (
-            <Badge
-              variant="secondary"
-              className="rounded-full text-[11px] bg-primary/10 text-primary shrink-0"
+          <div className="flex items-center gap-2 shrink-0">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setAutoReadReplies(!autoReadReplies)}
+              aria-pressed={autoReadReplies}
+              title={
+                autoReadReplies
+                  ? "Auto-read replies is on"
+                  : "Auto-read replies is off"
+              }
+              className={cn(
+                "h-7 rounded-full px-2.5 text-[11px] gap-1.5 cursor-pointer",
+                autoReadReplies &&
+                  "border-primary/40 bg-primary/10 text-primary"
+              )}
             >
-              Responding...
-            </Badge>
-          )}
+              {autoReadReplies ? (
+                <Volume2 className="h-3.5 w-3.5" />
+              ) : (
+                <VolumeX className="h-3.5 w-3.5" />
+              )}
+              <span className="hidden sm:inline">
+                {autoReadReplies ? "Voice On" : "Voice Off"}
+              </span>
+            </Button>
+
+            {isStreaming && (
+              <Badge
+                variant="secondary"
+                className="rounded-full text-[11px] bg-primary/10 text-primary shrink-0"
+              >
+                Responding...
+              </Badge>
+            )}
+          </div>
         </div>
 
         {isLoadingMessages ? (
@@ -602,6 +709,7 @@ export default function CareerChatPage() {
               }
             }}
             onSuggestionClick={(text) => sendMessage(text)}
+            onSeedFaq={handleSeedFaq}
             onRetryLast={handleRetryLast}
           />
         )}
@@ -611,10 +719,18 @@ export default function CareerChatPage() {
           isStreaming={isStreaming}
           disabled={isCreatingSession || isLoadingMessages}
           onChange={setInputValue}
-          onSubmit={(text) => sendMessage(text)}
+          onSubmit={(text, viaVoice) => sendMessage(text, { viaVoice })}
           onStop={handleStop}
         />
       </div>
     </div>
+  );
+}
+
+export default function CareerChatPage() {
+  return (
+    <AudioCoordinatorProvider>
+      <CareerChatWorkspace />
+    </AudioCoordinatorProvider>
   );
 }

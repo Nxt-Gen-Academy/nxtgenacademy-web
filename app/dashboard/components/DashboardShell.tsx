@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Rocket, ShieldCheck } from "lucide-react";
 
@@ -21,8 +22,15 @@ export default function DashboardShell({
   children,
 }: DashboardShellProps) {
   const pathname = usePathname();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const activePath = mounted ? pathname : "";
   const currentNav =
-    DASHBOARD_NAV.find((item) => item.href === pathname) ?? DASHBOARD_NAV[1];
+    DASHBOARD_NAV.find((item) => item.href === activePath) ?? DASHBOARD_NAV[1];
   const isChatPage = pathname === "/dashboard/chat";
 
   const groups: WorkspaceNavGroup[] = [
@@ -33,7 +41,7 @@ export default function DashboardShell({
         label: item.label,
         icon: item.icon,
         href: item.href,
-        isActive: pathname === item.href,
+        isActive: activePath === item.href,
       })),
     },
     {
@@ -44,7 +52,7 @@ export default function DashboardShell({
         label: item.label,
         icon: item.icon,
         href: item.href,
-        isActive: pathname === item.href,
+        isActive: activePath === item.href,
       })),
     },
     ...(userRole === "admin"
