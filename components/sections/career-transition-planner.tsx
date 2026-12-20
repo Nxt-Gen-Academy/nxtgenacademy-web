@@ -39,7 +39,7 @@ const GOALS: Record<string, GoalData> = {
     prog: "AI Business Analyst",
     mo: 4,
     skills: "AI Tools, Requirement Analysis, Process Automation, Data Insights",
-    proj: "BankMate AI, Nexora AI, Process Automation",
+    proj: "BankMate AI, Support Assistant AI, Process Automation",
     out: "AI Business Analyst, Product Analyst, Business Systems Analyst",
   },
   "AI Product Manager": {

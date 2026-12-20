@@ -55,7 +55,7 @@ export default function NexAiShowcase() {
       <div className="max-w-7xl mx-auto relative z-10 px-4 sm:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left Column: Branding, 2x2 Feature Grid & CTA */}
-          <div className="lg:col-span-6 space-y-6">
+          <div className="lg:col-span-8 lg:col-start-3 space-y-6">
             <ScrollReveal direction="up" delay={0}>
               <div className="space-y-4">
                 <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.18em] text-primary font-semibold">
@@ -66,7 +66,7 @@ export default function NexAiShowcase() {
                 <div className="space-y-1">
                   <h2 className="font-heading text-4xl sm:text-5xl font-medium tracking-tight text-foreground leading-[1.08]">
                     Introducing{" "}
-                    <span className="text-primary font-semibold">Nexora AI</span>
+                    <span className="text-primary font-semibold">AI Career Coach</span>
                   </h2>
                   <p className="text-base sm:text-lg font-medium text-muted-foreground">
                     by NxtGen Academy
@@ -117,13 +117,13 @@ export default function NexAiShowcase() {
                 >
                   {isSignedIn ? (
                     <>
-                      Open Nexora AI Dashboard
+                      Open Career Coach Dashboard
                       <ArrowRight className="h-4 w-4" />
                     </>
                   ) : (
                     <>
                       <LogIn className="h-4 w-4" />
-                      Login to Try Nexora AI
+                      Login to Try AI Career Coach
                     </>
                   )}
                 </Link>
@@ -132,49 +132,6 @@ export default function NexAiShowcase() {
                     ? "Signed in — jump back into your AI Career Coach."
                     : "Sign in with Google or Email to unlock your AI roadmap."}
                 </p>
-              </div>
-            </ScrollReveal>
-          </div>
-
-          {/* Right Column: NexAi Robot + Laptop Showcase Image */}
-          <div className="lg:col-span-6">
-            <ScrollReveal direction="up" delay={140}>
-              <div className="relative mx-auto w-full max-w-[560px]">
-                <motion.div
-                  animate={
-                    shouldReduceMotion
-                      ? undefined
-                      : { y: [0, -22, 0], rotate: [-0.8, 0.8, -0.8] }
-                  }
-                  transition={{
-                    duration: 3.2,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }}
-                  className="relative w-full aspect-[640/680]"
-                >
-                  <Image
-                    src="/nexai-laptop.png"
-                    alt="Nexora AI — Your AI Career Coach at NxtGen Academy"
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 560px"
-                    className="object-contain"
-                  />
-                </motion.div>
-                <motion.div
-                  aria-hidden="true"
-                  animate={
-                    shouldReduceMotion
-                      ? undefined
-                      : { scale: [1, 0.86, 1], opacity: [0.32, 0.14, 0.32] }
-                  }
-                  transition={{
-                    duration: 3.2,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }}
-                  className="mx-auto mt-1 h-4 w-3/5 rounded-full bg-primary/25 blur-md"
-                />
               </div>
             </ScrollReveal>
           </div>
