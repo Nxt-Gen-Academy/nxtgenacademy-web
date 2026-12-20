@@ -119,7 +119,7 @@ export default function ChatComposer({
               placeholder={
                 listening
                   ? "Listening... speak your question"
-                  : "Ask NexAi anything about your career roadmap..."
+                  : "Ask Nexora AI anything about your career roadmap..."
               }
               maxLength={MAX_CHAT_MESSAGE_LENGTH}
               disabled={disabled}
