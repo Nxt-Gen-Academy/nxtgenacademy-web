@@ -18,8 +18,10 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
+import SaveRoadmapButton from "./report/SaveRoadmapButton";
 
 interface CareerReportViewProps {
+  reportId?: string;
   report: CareerReport;
   targetRole?: string;
   currentRole?: string;
@@ -93,6 +95,7 @@ function ReadinessRing({ score }: { score: number }) {
 }
 
 export default function CareerReportView({
+  reportId,
   report,
   targetRole,
   currentRole,
@@ -394,18 +397,22 @@ export default function CareerReportView({
 
       {/* Phased Learning Roadmap (Timeline) */}
       <section className="space-y-6">
-        <div className="flex items-center gap-3">
-          <div className="h-9 w-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
-            <Layers className="h-4 w-4" />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="h-9 w-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+              <Layers className="h-4 w-4" />
+            </div>
+            <div>
+              <h3 className="font-heading text-lg font-medium text-foreground">
+                Phased Learning Roadmap
+              </h3>
+              <p className="text-xs text-muted-foreground mt-2">
+                Step-by-step execution plan tailored to your weekly schedule
+              </p>
+            </div>
           </div>
-          <div>
-            <h3 className="font-heading text-lg font-medium text-foreground">
-              Phased Learning Roadmap
-            </h3>
-            <p className="text-xs text-muted-foreground mt-2">
-              Step-by-step execution plan tailored to your weekly schedule
-            </p>
-          </div>
+
+          <SaveRoadmapButton reportId={reportId} />
         </div>
 
         <div className="relative space-y-6 before:absolute before:left-[17px] before:top-4 before:bottom-4 before:w-px before:bg-border">

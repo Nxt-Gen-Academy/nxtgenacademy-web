@@ -138,10 +138,29 @@ model CareerReport {
   reportData     Json
   createdAt      DateTime         @default(now())
   assessment     CareerAssessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  savedRoadmaps  SavedRoadmap[]
 
   @@index([userId])
   @@index([assessmentId])
   @@map("career_report")
+}
+
+model SavedRoadmap {
+  id             String        @id @default(uuid())
+  userId         String
+  reportId       String?
+  title          String
+  targetRole     String
+  timelineMonths Int
+  roadmapData    Json
+  completedSteps Json          @default("[]")
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  report         CareerReport? @relation(fields: [reportId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, reportId])
+  @@index([userId, updatedAt])
+  @@map("saved_roadmap")
 }
 
 model ChatSession {
