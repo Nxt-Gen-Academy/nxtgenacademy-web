@@ -64,7 +64,7 @@ export default function NexAiEmptyState({
         <div className="h-14 w-14 rounded-2xl border border-border/80 bg-card shadow-2xs flex items-center justify-center overflow-hidden p-1.5">
           <Image
             src="/nexai/bot.webp"
-            alt="NexAi Career Coach"
+            alt="Nexora AI Career Coach"
             width={48}
             height={48}
             className="h-full w-full object-contain"

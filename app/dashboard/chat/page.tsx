@@ -601,7 +601,7 @@ function CareerChatWorkspace() {
             AI Career Chat
           </h1>
           <p className="text-sm text-muted-foreground">
-            Ask NexAi about your skill gaps, roadmap phases, projects, and
+            Ask Nexora AI about your skill gaps, roadmap phases, projects, and
             interview preparation.
           </p>
         </div>
@@ -615,7 +615,7 @@ function CareerChatWorkspace() {
               Complete a Career Assessment First
             </h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              NexAi tailors every answer to your Career Assessment, skill gaps,
+              Nexora AI tailors every answer to your Career Assessment, skill gaps,
               and personalized roadmap. Complete your assessment to start a
               coaching chat.
             </p>
@@ -658,7 +658,7 @@ function CareerChatWorkspace() {
         <div className="px-5 py-3 border-b border-border/60 flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="font-heading text-sm font-medium text-foreground truncate">
-              {activeSession?.title || "NexAi Career Coach"}
+              {activeSession?.title || "Nexora AI Career Coach"}
             </span>
             {activeTargetRole && (
               <Badge

@@ -66,7 +66,7 @@ export default function NexAiShowcase() {
                 <div className="space-y-1">
                   <h2 className="font-heading text-4xl sm:text-5xl font-medium tracking-tight text-foreground leading-[1.08]">
                     Introducing{" "}
-                    <span className="text-primary font-semibold">NexAi</span>
+                    <span className="text-primary font-semibold">Nexora AI</span>
                   </h2>
                   <p className="text-base sm:text-lg font-medium text-muted-foreground">
                     by NxtGen Academy
@@ -117,13 +117,13 @@ export default function NexAiShowcase() {
                 >
                   {isSignedIn ? (
                     <>
-                      Open NexAi Dashboard
+                      Open Nexora AI Dashboard
                       <ArrowRight className="h-4 w-4" />
                     </>
                   ) : (
                     <>
                       <LogIn className="h-4 w-4" />
-                      Login to Try NexAi
+                      Login to Try Nexora AI
                     </>
                   )}
                 </Link>
@@ -155,7 +155,7 @@ export default function NexAiShowcase() {
                 >
                   <Image
                     src="/nexai-laptop.png"
-                    alt="NexAi — Your AI Career Coach at NxtGen Academy"
+                    alt="Nexora AI — Your AI Career Coach at NxtGen Academy"
                     fill
                     sizes="(max-width: 1024px) 100vw, 560px"
                     className="object-contain"
