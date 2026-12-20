@@ -214,6 +214,7 @@ export default function CareerReportsPage() {
           )}
 
           <CareerReportView
+            reportId={activeReport.id}
             report={activeReport.reportData}
             targetRole={activeReport.assessment?.targetRole}
             currentRole={activeReport.assessment?.currentRole}

@@ -43,7 +43,8 @@ const cachedPrisma = globalForPrisma.prisma;
 export const prisma =
   cachedPrisma &&
   "careerAssessment" in cachedPrisma &&
-  "chatSession" in cachedPrisma
+  "chatSession" in cachedPrisma &&
+  "savedRoadmap" in cachedPrisma
     ? cachedPrisma
     : createPrisma();
 
