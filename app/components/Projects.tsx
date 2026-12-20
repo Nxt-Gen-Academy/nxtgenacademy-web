@@ -24,8 +24,8 @@ const projectsData: ProjectItem[] = [
     previewType: "banking",
   },
   {
-    id: "nexora",
-    title: "Nexora AI",
+    id: "support-ai",
+    title: "Support Assistant AI",
     description: "An AI product for personalized user support.",
     tag: "GenAI & Agentic",
     icon: Bot,

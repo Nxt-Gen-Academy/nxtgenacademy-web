@@ -206,7 +206,7 @@ export default function ChatSessionList({
               Select a Career Assessment
             </DialogTitle>
             <DialogDescription className="text-sm leading-relaxed">
-              Choose which assessment Nexora AI should use as context for this new
+              Choose which assessment your AI Career Coach should use as context for this new
               coaching chat.
             </DialogDescription>
           </DialogHeader>

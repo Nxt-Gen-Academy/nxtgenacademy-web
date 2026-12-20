@@ -3,9 +3,9 @@ import Footer from "../components/Footer";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Copyright & Intellectual Property Notice | NEXORA AI",
+  title: "Copyright & Intellectual Property Notice | NxtGen Academy",
   description:
-    "Copyright and intellectual property notice for NEXORA AI, protected under the Copyright Act, 1957 and Trade Marks Act, 1999 of India.",
+    "Copyright and intellectual property notice for NxtGen Academy, protected under the Copyright Act, 1957 and Trade Marks Act, 1999 of India.",
 };
 
 export default function IntellectualPropertyPage() {
@@ -17,14 +17,14 @@ export default function IntellectualPropertyPage() {
           Copyright &amp; Intellectual Property Notice
         </h1>
         <p className="text-foreground font-medium text-sm mb-12">
-          &copy; 2026 NEXORA AI. All Rights Reserved.
+          &copy; 2026 NxtGen Academy. All Rights Reserved.
         </p>
 
         <div className="prose prose-invert max-w-none space-y-10 text-muted-foreground leading-relaxed text-sm md:text-base">
           <p className="text-foreground font-medium">
             All original content, materials, designs, software, documentation
             and other intellectual property owned by or lawfully licensed to
-            NEXORA AI are protected under applicable intellectual property laws,
+            NxtGen Academy are protected under applicable intellectual property laws,
             including the Copyright Act, 1957, the Trade Marks Act, 1999 and
             other applicable laws of India.
           </p>
@@ -34,7 +34,7 @@ export default function IntellectualPropertyPage() {
               1. Intellectual Property Ownership
             </h2>
             <p>
-              NEXORA AI retains all applicable rights over its original
+              NxtGen Academy retains all applicable rights over its original
               proprietary materials, including:
             </p>
             <ul className="list-disc pl-6 space-y-2">
@@ -79,11 +79,11 @@ export default function IntellectualPropertyPage() {
               3. Legal Enforcement
             </h2>
             <p>
-              Any unauthorised use of intellectual property belonging to NEXORA
-              AI may constitute infringement under applicable laws.
+              Any unauthorised use of intellectual property belonging to NxtGen
+              Academy may constitute infringement under applicable laws.
             </p>
             <p>
-              NEXORA AI reserves the right to pursue appropriate legal remedies,
+              NxtGen Academy reserves the right to pursue appropriate legal remedies,
               including:
             </p>
             <ul className="list-disc pl-6 space-y-2">
@@ -136,7 +136,7 @@ export default function IntellectualPropertyPage() {
             </h2>
             <p>
               To report suspected copyright infringement or unauthorised use of
-              NEXORA AI intellectual property, contact us through our official
+              NxtGen Academy intellectual property, contact us through our official
               website or designated legal communication channel at{" "}
               <a
                 href="mailto:info@nxtgenacademy.co.in"
@@ -153,7 +153,7 @@ export default function IntellectualPropertyPage() {
               7. Reservation of Rights
             </h2>
             <p>
-              NEXORA AI expressly reserves all rights and remedies available
+              NxtGen Academy expressly reserves all rights and remedies available
               under applicable Indian and international intellectual property
               laws.
             </p>
@@ -165,7 +165,7 @@ export default function IntellectualPropertyPage() {
 
           <div className="rounded-2xl border border-border/80 bg-muted/40 p-6 space-y-2 text-sm text-foreground">
             <p>
-              <strong>Copyright:</strong> &copy; 2026 NEXORA AI
+              <strong>Copyright:</strong> &copy; 2026 NxtGen Academy
             </p>
             <p>
               <strong>Jurisdiction:</strong> India
